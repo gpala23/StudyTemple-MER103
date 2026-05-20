@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Channel Theory & Point Location | Study Temple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500; 600; 700&family=Cormorant+Garamond:ital,wght@0,400; 0,500; 0,600; 1,400; 1,500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#120f14;
+      --ink-2:#1a1520;
+      --parchment:#efe0c3;
+      --gold:#b8975a;
+      --rose:#9d6c7f;
+      --plum:#5b435f;
+      --text:#f5eee5;
+      --muted:#c8b5bc;
+      --good:#8ea892;
+      --bad:#bc8a91;
+      --border:rgba(184,151,90,.22);
+      --glass:rgba(22,17,28,.62);
+      --glass-2:rgba(30,22,38,.72);
+      --shadow:0 22px 48px rgba(0,0,0,.34);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family:"Cormorant Garamond", Georgia, serif;
+      background:
+        radial-gradient(circle at 15% 14%, rgba(157,108,127,.12), transparent 20%),
+        radial-gradient(circle at 85% 12%, rgba(91,67,95,.18), transparent 22%),
+        radial-gradient(circle at 55% 82%, rgba(184,151,90,.06), transparent 18%),
+        linear-gradient(180deg, #07060a 0%, #0b0810 34%, #120d17 100%);
+      letter-spacing:.01em;
+    }
+    body:before{
+      content:"";
+      position:fixed; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.016) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.012) 1px, transparent 1px);
+      background-size:46px 46px;
+      opacity:.18;
+      mask-image: radial-gradient(circle at center, black 30%, transparent 88%);
+    }
+    .wrap{max-width:1240px; margin:0 auto; padding:28px 22px 52px}
+    .hero,.card{
+      position:relative;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .hero{
+      background:
+        radial-gradient(circle at top left, rgba(184,151,90,.12), transparent 24%),
+        radial-gradient(circle at right center, rgba(157,108,127,.16), transparent 24%),
+        linear-gradient(135deg, rgba(19,15,24,.92), rgba(12,9,17,.9));
+      padding:34px;
+      margin-bottom:20px;
+    }
+    .hero:before,.card:before{
+      content:"";
+      position:absolute; inset:7px;
+      border:1px solid rgba(184,151,90,.12);
+      pointer-events:none;
+    }
+    .hero:after{
+      content:"✦";
+      position:absolute; top:16px; right:20px;
+      color:rgba(184,151,90,.62);
+      font-size:1rem;
+    }
+    .hero-divider{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:18px;
+      margin-top:22px;
+      color:rgba(184,151,90,.78);
+      font-family:"Cinzel", serif;
+      letter-spacing:.3em;
+    }
+    .hero-divider:before,.hero-divider:after{
+      content:"";
+      display:block;
+      width:120px;
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(184,151,90,.45), transparent);
+    }
+    h1,h2,h3,.tag,.big,.table th{
+      font-family:"Cinzel", serif;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:var(--parchment);
+    }
+    h1,h2,h3{margin:0 0 10px}
+    h1{font-size:clamp(1.9rem,4vw,3rem); line-height:1.08}
+    h2{font-size:1rem}
+    h3{font-size:.9rem; color:#ead3ae}
+    p{margin:0 0 12px; color:var(--muted); font-size:1.1rem}
+    em{font-style:italic; color:#f0dfcf}
+    .subtle{color:#d6c0c6}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:18px;
+    }
+    .card{background:var(--glass); padding:18px}
+    .card.strong{background:var(--glass-2)}
+    .card.soft{background:rgba(25,19,32,.58)}
+    .study-modes-panel{
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      min-height:250px;
+    }
+    .study-modes-panel .memory-box{margin-top:auto}
+    .col-3{grid-column:span 3}
+    .col-6{grid-column:span 6}
+    .col-9{grid-column:span 9}
+    .col-12{grid-column:span 12}
+    @media (max-width: 920px){
+      .col-3,.col-6,.col-9,.col-12{grid-column:span 12}
+      .hero{padding:26px}
+    }
+    .toolbar,.row{
+      display:flex;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      margin:12px 0 4px;
+    }
+    button,select,input{
+      font:inherit;
+      border-radius:0;
+      border:1px solid rgba(184,151,90,.22);
+      font-family:"Cormorant Garamond", serif;
+    }
+    button{
+      position:relative;
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      overflow:hidden;
+      isolation:isolate;
+      padding:13px 18px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:1.06rem;
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+      transition:color .22s ease, border-color .22s ease, transform .18s ease;
+    }
+    button:before{
+      content:"";
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:0%;
+      background:#b8975a;
+      z-index:-1;
+      transition:height .22s ease;
+    }
+    button:hover:before{height:100%}
+    button:hover{
+      color:#1b140b;
+      border-color:#b8975a;
+      transform:translateY(-1px);
+    }
+
+    select,input{
+      background:rgba(255,255,255,.035);
+      color:var(--text);
+      padding:12px 14px;
+      font-size:1.04rem;
+      min-height:48px;
+    }
+    select{
+      appearance:none;
+      -webkit-appearance:none;
+      -moz-appearance:none;
+      background:
+        linear-gradient(135deg, rgba(25,18,31,.92), rgba(17,12,22,.96));
+      border:1px solid rgba(184,151,90,.45);
+      color:#f0dfcf;
+      box-shadow:
+        inset 0 0 0 1px rgba(184,151,90,.12),
+        0 10px 22px rgba(0,0,0,.22);
+      padding:12px 48px;
+      min-width:240px;
+      letter-spacing:.04em;
+      text-align:center;
+      text-align-last:center;
+      text-transform:capitalize;
+      background-image:
+        linear-gradient(135deg, rgba(25,18,31,.92), rgba(17,12,22,.96)),
+        url("data:image/svg+xml; utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='%23b8975a' d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat:no-repeat,no-repeat;
+      background-position:center center, right 14px center;
+      background-size:auto, 18px;
+      transition:border-color .22s ease, box-shadow .22s ease, transform .18s ease;
+    }
+    select option{
+      text-align:center;
+      background:#16111c;
+      color:#f0dfcf;
+    }
+    select:hover{
+      border-color:rgba(234,211,174,.82);
+      box-shadow:
+        inset 0 0 0 1px rgba(184,151,90,.24),
+        0 0 0 1px rgba(184,151,90,.12),
+        0 0 14px rgba(184,151,90,.18),
+        0 0 28px rgba(157,108,127,.14),
+        0 12px 24px rgba(0,0,0,.26);
+      transform:translateY(-1px);
+    }
+    select:focus{
+      outline:none;
+      border-color:rgba(234,211,174,.9);
+      box-shadow:
+        inset 0 0 0 1px rgba(184,151,90,.22),
+        0 0 0 2px rgba(184,151,90,.16),
+        0 12px 24px rgba(0,0,0,.3);
+    }
+    .selector-card{
+      display:flex;
+      flex-direction:column;
+      min-height:560px;
+    }
+    .selector-card .selector-content{
+      flex:1 1 auto;
+    }
+    .selector-card .selector-bottom{
+      display:flex;
+      justify-content:center;
+      margin-top:18px;
+    }
+    .selector-card .note{
+      margin-bottom:26px;
+    }
+    .row > .ancient-select-wrap{
+      margin-right:22px;
+    }
+    .ancient-select-wrap{
+      position:relative;
+      display:inline-block;
+    }
+    .ancient-select-wrap:before,
+    .ancient-select-wrap:after{
+      content:"✦";
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      color:rgba(184,151,90,.72);
+      font-size:.8rem;
+      pointer-events:none;
+    }
+    .ancient-select-wrap:before{ left:-20px; }
+    .ancient-select-wrap:after{ right:-20px; }
+
+    .stat{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 14px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(184,151,90,.14);
+      margin-top:10px;
+      min-height:70px;
+    }
+    .clickable-stat{cursor:pointer; transition:border-color .22s ease, box-shadow .22s ease, transform .18s ease;}
+    .clickable-stat:hover{border-color:rgba(234,211,174,.5); box-shadow:0 0 14px rgba(184,151,90,.12); transform:translateY(-1px);} 
+    .big{font-size:1.2rem; color:#e7d0a1}
+    .memory-box,.note{
+      background:linear-gradient(135deg, rgba(184,151,90,.08), rgba(157,108,127,.05));
+      border:1px dashed rgba(184,151,90,.28);
+      padding:12px 14px;
+      margin-top:12px;
+      color:#eaded4;
+      font-size:1.02rem;
+    }
+    .note{border-left:3px solid rgba(184,151,90,.7)}
+    .mini{font-size:.92rem; color:var(--muted)}
+    .tag{
+      display:inline-block;
+      padding:6px 10px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(184,151,90,.18);
+      color:#ecd8b6;
+      font-size:.8rem;
+      margin-bottom:10px;
+    }
+    .question{
+      font-size:1.15rem;
+      color:var(--text);
+      margin-bottom:10px;
+      text-align:center;
+    }
+    .flashcard{
+      perspective:1000px;
+      min-height:540px;
+      margin-top:16px;
+      position:relative;
+      overflow:visible;
+    }
+    .flashcard.foggy-marker::before,
+    .flashcard.foggy-marker::after{
+      content:"✧";
+      position:absolute;
+      top:12px;
+      color:#e4c184;
+      font-family:"Cinzel", serif;
+      font-size:1.1rem;
+      text-shadow:0 0 8px rgba(184,151,90,.35);
+      z-index:5;
+      pointer-events:none;
+    }
+    .flashcard.foggy-marker::before{left:14px;}
+    .flashcard.foggy-marker::after{right:14px;}
+    .flash-inner{
+      position:relative;
+      width:100%;
+      min-height:540px;
+      transform-style:preserve-3d;
+      transition:transform .6s ease;
+    }
+    .flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+    .face{
+      position:absolute; inset:0;
+      backface-visibility:hidden;
+      padding:28px 30px;
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      border:1px solid rgba(184,151,90,.18);
+      text-align:center;
+      overflow:hidden;
+    }
+    .face.back{
+      justify-content:center;
+      gap:12px;
+      overflow-y:auto;
+      scrollbar-width:thin;
+      scrollbar-color:rgba(184,151,90,.55) rgba(255,255,255,.04);
+    }
+    .face.back .question{
+      width:min(100%, 900px);
+      margin:0 auto;
+      line-height:1.34;
+      font-size:clamp(.98rem, 1.45vw, 1.1rem);
+    }
+    #flashHook{
+      width:min(100%, 900px);
+      margin:0 auto;
+      text-align:left;
+      line-height:1.34;
+      font-size:clamp(.94rem, 1.35vw, 1.02rem);
+    }
+    #flashHook strong{
+      color:#f0dfbf;
+    }
+    #flashHook strong::after{
+      content:" ";
+    }
+    @media (max-width: 720px){
+      .flashcard, .flash-inner{min-height:620px;}
+      .face{padding:24px 18px;}
+      .face.back{justify-content:center;}
+      .face.back .question{font-size:.96rem; line-height:1.32;}
+      #flashHook{font-size:.94rem; line-height:1.32;}
+    }
+    .face:before{
+      content:"";
+      position:absolute; inset:7px;
+      border:1px solid rgba(184,151,90,.1);
+      pointer-events:none;
+    }
+    .front{
+      background:
+        radial-gradient(circle at top left, rgba(184,151,90,.08), transparent 24%),
+        linear-gradient(135deg, rgba(27,20,34,.94), rgba(16,12,23,.94));
+    }
+    .back{
+      transform:rotateY(180deg);
+      background:
+        radial-gradient(circle at bottom right, rgba(157,108,127,.08), transparent 22%),
+        linear-gradient(135deg, rgba(23,20,34,.96), rgba(17,13,25,.96));
+    }
+    .answers{display:grid; gap:12px; margin-top:16px}
+    .answer{
+      text-align:left;
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:12px;
+      border-radius:0;
+      border:1px solid rgba(184,151,90,.14);
+      font-size:1.02rem;
+      position:relative;
+      overflow:visible;
+      isolation:isolate;
+      transition:opacity .22s ease, filter .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+    .answer .sparkle-cluster{display:none;}
+    .answer.correct .sparkle-cluster{display:block;}
+    .answers .answer:hover:before{height:0 !important;}
+    .answers .answer:hover{
+      color:var(--text);
+      transform:none;
+      border-color:rgba(184,151,90,.28);
+      box-shadow:0 0 0 1px rgba(184,151,90,.08) inset;
+    }
+.answer.correct{
+      outline:1px solid rgba(255,241,196,.44);
+      border-color:rgba(255,241,196,.62);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,241,196,.10), transparent 28%),
+        linear-gradient(135deg, rgba(255,248,230,.065), rgba(184,151,90,.055), rgba(157,108,127,.055));
+      box-shadow:
+        0 0 0 1px rgba(255,241,196,.12) inset,
+        0 0 16px rgba(255,241,196,.12),
+        0 0 28px rgba(184,151,90,.09);
+      animation:smoothCorrectGlow 1.15s ease-out;
+      overflow:hidden;
+    }
+
+    .answer.correct::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:1;
+      background:linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255,241,196,.07) 30%,
+        rgba(255,255,255,.18) 48%,
+        rgba(255,241,196,.08) 62%,
+        transparent 100%
+      );
+      transform:translateX(-105%);
+      animation:smoothCorrectSweep 1.25s ease-out;
+      mix-blend-mode:screen;
+    }
+
+    .answer.correct::after{
+      content:"✦";
+      position:absolute;
+      top:10px;
+      right:14px;
+      color:rgba(255,241,196,.92);
+      font-size:.82rem;
+      line-height:1;
+      pointer-events:none;
+      z-index:2;
+      opacity:0;
+      text-shadow:
+        0 0 6px rgba(255,241,196,.5),
+        0 0 14px rgba(184,151,90,.24);
+      animation:smoothCorrectSparkle 1.25s ease-out;
+    }
+
+    .answer.correct .sparkle-cluster{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:3;
+      opacity:1;
+    }
+
+    .answer.correct .sparkle-cluster span{
+      position:absolute;
+      color:rgba(255,241,196,.92);
+      text-shadow:
+        0 0 6px rgba(255,241,196,.55),
+        0 0 14px rgba(184,151,90,.28);
+      opacity:0;
+      animation:sparkleTwinkle 1.8s ease-out forwards;
+    }
+
+    .answer.correct .sparkle-cluster span:nth-child(1){
+      top:12%;
+      left:10%;
+      font-size:.62rem;
+      animation-delay:.05s;
+    }
+
+    .answer.correct .sparkle-cluster span:nth-child(2){
+      top:18%;
+      right:16%;
+      font-size:.78rem;
+      animation-delay:.18s;
+    }
+
+    .answer.correct .sparkle-cluster span:nth-child(3){
+      bottom:16%;
+      left:22%;
+      font-size:.7rem;
+      animation-delay:.28s;
+    }
+
+    .answer.correct .sparkle-cluster span:nth-child(4){
+      bottom:12%;
+      right:14%;
+      font-size:.62rem;
+      animation-delay:.42s;
+    }
+
+    .answer.correct .sparkle-cluster span:nth-child(5){
+      top:48%;
+      left:50%;
+      font-size:.82rem;
+      animation-delay:.16s;
+    }
+
+    @keyframes smoothCorrectGlow{
+      0%{filter:brightness(.96); transform:scale(.995);}
+      42%{filter:brightness(1.06); transform:scale(1.006);}
+      100%{filter:brightness(1); transform:scale(1);}
+    }
+
+    @keyframes smoothCorrectSweep{
+      0%{transform:translateX(-105%); opacity:0;}
+      22%{opacity:1;}
+      100%{transform:translateX(105%); opacity:0;}
+    }
+
+    @keyframes smoothCorrectSparkle{
+      0%{opacity:0; transform:translateY(3px) scale(.9);}
+      35%{opacity:1; transform:translateY(0) scale(1);}
+      100%{opacity:0; transform:translateY(-4px) scale(1.04);}
+    }
+
+    @keyframes sparkleTwinkle{
+      0%{
+        opacity:0;
+        transform:scale(.4) translateY(6px);
+      }
+      22%{
+        opacity:1;
+        transform:scale(1) translateY(0);
+      }
+      65%{
+        opacity:.9;
+      }
+      100%{
+        opacity:0;
+        transform:scale(1.15) translateY(-6px);
+      }
+    }
+    .answer.correct .spell-tail, .answer .spell-tail{display:none;}
+.answer.incorrect{outline:2px solid rgba(183,123,133,.78)}
+    .answer.dimmed{
+      opacity:.5;
+      filter:saturate(.78) brightness(.88);
+    }
+    @keyframes edgeSpell {
+      0% { transform:rotate(0deg) scale(.985); opacity:0; }
+      18% { opacity:1; }
+      68% { transform:rotate(135deg) scale(1); opacity:.95; }
+      100% { transform:rotate(255deg) scale(1.005); opacity:.42; }
+    }
+    @keyframes innerBlessing {
+      0% { opacity:0; }
+      24% { opacity:.55; }
+      100% { opacity:0; }
+    }
+    .hidden{display:none}
+    .meter{
+      width:100%; height:12px; overflow:hidden;
+      background:#120d18; border:1px solid rgba(184,151,90,.14);
+    }
+    .meter > span{
+      display:block; height:100%; width:0%;
+      background:linear-gradient(90deg, var(--gold), var(--rose), var(--plum));
+      transition:width .35s ease;
+    }
+    .table{
+      width:100%; border-collapse:collapse; margin-top:12px; font-size:1rem;
+    }
+    .table th,.table td{
+      border-bottom:1px solid rgba(184,151,90,.11);
+      padding:10px; text-align:left; vertical-align:top;
+    }
+    .divider{
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(184,151,90,.26), transparent);
+      margin:16px 0;
+    }
+
+    .golden-ticket{
+      position:relative;
+      padding:26px 24px;
+      text-align:center;
+      background:
+        radial-gradient(circle at top left, rgba(184,151,90,.14), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(157,108,127,.10), transparent 26%),
+        linear-gradient(135deg, rgba(34,25,14,.95), rgba(24,18,28,.94));
+      border:1px solid rgba(231,208,161,.38);
+      box-shadow:0 0 0 1px rgba(184,151,90,.16) inset, 0 18px 40px rgba(0,0,0,.28);
+      margin-top:14px;
+      overflow:hidden;
+    }
+    .golden-ticket:before{
+      content:"";
+      position:absolute; inset:9px;
+      border:1px solid rgba(231,208,161,.18);
+      pointer-events:none;
+    }
+    .golden-ticket .ticket-tag{
+      display:inline-block;
+      margin-bottom:12px;
+      padding:6px 12px;
+      border:1px solid rgba(231,208,161,.22);
+      color:#f0dfbf;
+      font-family:"Cinzel", serif;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      background:rgba(255,255,255,.03);
+      font-size:.78rem;
+    }
+    .golden-ticket h3{
+      margin:0 0 10px;
+      font-size:1.15rem;
+      color:#f0dfbf;
+    }
+    .golden-ticket p{
+      margin:0 auto 10px;
+      max-width:700px;
+      color:#dbcac5;
+    }
+    .ticket-score{
+      display:flex;
+      justify-content:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin:14px 0 16px;
+    }
+    .ticket-pill{
+      min-width:160px;
+      padding:12px 14px;
+      border:1px solid rgba(231,208,161,.2);
+      background:rgba(255,255,255,.035);
+    }
+    .ticket-pill strong{display:block; font-family:"Cinzel", serif; letter-spacing:.1em; color:#f0dfbf; font-size:.82rem; text-transform:uppercase; margin-bottom:4px;}
+
+    .footer{
+      margin-top:24px;
+      text-align:center;
+      color:var(--muted);
+      padding:20px;
+      font-style:italic;
+    }
+    .moon{font-size:1rem; color:#efdcb2; margin-right:8px}
+    .prompt-input{
+      width:100%;
+      padding:12px;
+      border:1px solid rgba(184,151,90,.18);
+      background:rgba(255,255,255,.035);
+      color:var(--text);
+      font-size:1.06rem;
+    }
+    .missed-item{
+      position:relative;
+      padding-right:38px;
+    }
+    .star-mark{
+      position:absolute;
+      top:12px;
+      right:14px;
+      color:#e4c184;
+      font-family:"Cinzel", serif;
+      font-size:1rem;
+    }
+    .star-mark.left{
+      left:14px;
+      right:auto;
+    }
+    #missedList .question, #missedList h3, #missedList .toolbar, #missedList .memory-box{
+      text-align:center;
+      justify-content:center;
+    }
+
+    .temple-title {
+      position: relative;
+      color: #e7d0a1;
+      letter-spacing: 0.25em;
+      text-shadow:
+        0 0 6px rgba(212,175,55,0.45),
+        0 0 14px rgba(184,151,90,0.35);
+      animation: sigilGlow 4s ease-in-out infinite;
+      overflow: hidden;
+    }
+    @keyframes sigilGlow {
+      0% {
+        text-shadow:
+          0 0 4px rgba(212,175,55,0.25),
+          0 0 8px rgba(184,151,90,0.2);
+      }
+      50% {
+        text-shadow:
+          0 0 12px rgba(212,175,55,0.7),
+          0 0 22px rgba(184,151,90,0.5);
+      }
+      100% {
+        text-shadow:
+          0 0 4px rgba(212,175,55,0.25),
+          0 0 8px rgba(184,151,90,0.2);
+      }
+    }
+    .temple-title::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.15), transparent);
+      animation: shimmerPass 6s infinite;
+    }
+    @keyframes shimmerPass {
+      0% { left: -40%; }
+      100% { left: 120%; }
+    }
+    .correct-aurora {
+      position: relative;
+      overflow: hidden;
+      animation: auroraSettle 0.95s ease;
+    }
+    .correct-aurora::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(115deg, transparent 0%, rgba(212,175,55,.08) 34%, rgba(255,244,214,.12) 50%, rgba(184,151,90,.08) 66%, transparent 100%);
+      opacity: 0;
+      transform: translateX(-18%);
+      animation: auroraSweep 0.95s ease;
+      mix-blend-mode: screen;
+    }
+    @keyframes auroraSettle {
+      0% { box-shadow: 0 0 0 rgba(212,175,55,0); filter: brightness(1); }
+      45% { box-shadow: 0 0 12px rgba(212,175,55,.14), 0 0 22px rgba(184,151,90,.10), inset 0 0 0 1px rgba(255,244,214,.18); filter: brightness(1.03); }
+      100% { box-shadow: 0 0 0 rgba(212,175,55,0); filter: brightness(1); }
+    }
+    @keyframes auroraSweep {
+      0% { opacity: 0; transform: translateX(-18%); }
+      38% { opacity: .9; }
+      100% { opacity: 0; transform: translateX(18%); }
+    }
+    .channel-activate {
+      animation: channelActivate 0.55s ease;
+    }
+    @keyframes channelActivate {
+      0% { opacity: 0.55; transform: translateY(8px) scale(0.995); filter: brightness(0.95); }
+      60% { opacity: 1; transform: translateY(0) scale(1.01); filter: brightness(1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+    .channel-activate::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent 0%, rgba(212,175,55,0.06) 35%, rgba(255,245,220,0.10) 50%, rgba(212,175,55,0.06) 65%, transparent 100%);
+      animation: activationSweep 0.65s ease;
+    }
+    @keyframes activationSweep {
+      0% { transform: translateX(-30%); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateX(30%); opacity: 0; }
+    }
+    #flashcards, #quiz, #teacherLogicPanel, #memoryLanternsPanel {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sacred-cycle-overlay{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      pointer-events:none;
+      opacity:0;
+      z-index:9999;
+      background:radial-gradient(circle at center, rgba(184,151,90,.16), rgba(7,6,10,.18) 35%, rgba(7,6,10,0) 70%);
+      transition:opacity .45s ease;
+    }
+    .sacred-cycle-overlay.show{opacity:1;}
+    .sacred-cycle-burst{
+      position:relative;
+      min-width:min(92vw, 760px);
+      padding:34px 26px;
+      text-align:center;
+      border:1px solid rgba(231,208,161,.42);
+      background:
+        radial-gradient(circle at top left, rgba(184,151,90,.18), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(157,108,127,.16), transparent 24%),
+        linear-gradient(135deg, rgba(34,25,14,.96), rgba(24,18,28,.96));
+      box-shadow:0 0 0 1px rgba(184,151,90,.18) inset, 0 24px 64px rgba(0,0,0,.42), 0 0 40px rgba(184,151,90,.14);
+      transform:scale(.92) translateY(16px);
+      transition:transform .45s ease, opacity .45s ease;
+      overflow:hidden;
+    }
+    .sacred-cycle-overlay.show .sacred-cycle-burst{transform:scale(1) translateY(0);}
+    .sacred-cycle-burst:before,
+    .sacred-cycle-burst:after{
+      content:"✦";
+      position:absolute;
+      top:18px;
+      color:rgba(255,241,196,.95);
+      font-size:1.05rem;
+      text-shadow:0 0 8px rgba(255,241,196,.4), 0 0 18px rgba(212,175,55,.22);
+      animation:sacredDrift 2.6s ease-in-out infinite;
+    }
+    .sacred-cycle-burst:before{left:20px;}
+    .sacred-cycle-burst:after{right:20px; animation-delay:.35s;}
+    .sacred-cycle-kicker{
+      display:inline-block;
+      padding:6px 12px;
+      border:1px solid rgba(231,208,161,.24);
+      color:#f0dfbf;
+      font-family:"Cinzel", serif;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      background:rgba(255,255,255,.03);
+      font-size:.74rem;
+      margin-bottom:12px;
+    }
+    .sacred-cycle-title{
+      font-family:"Cinzel", serif;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:#f3e3c2;
+      font-size:clamp(1rem, 2vw, 1.28rem);
+      margin:0 0 10px;
+    }
+    .sacred-cycle-text{max-width:620px; margin:0 auto; color:#eaded4; font-size:1.06rem;}
+    .mastered-glow{animation:masteredGlow 1.25s ease;}
+    @keyframes masteredGlow{
+      0%{box-shadow:0 0 0 rgba(212,175,55,0); transform:scale(1);}
+      35%{box-shadow:0 0 22px rgba(212,175,55,.28), 0 0 42px rgba(184,151,90,.18); transform:scale(1.01);}
+      100%{box-shadow:0 0 0 rgba(212,175,55,0); transform:scale(1);}
+    }
+    @keyframes sacredDrift{
+      0%,100%{transform:translateY(0) scale(1); opacity:.82;}
+      50%{transform:translateY(-6px) scale(1.08); opacity:1;}
+    }
+
+
+    .flash-memory-grid{
+      width:100%;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin-top:10px;
+      text-align:left;
+    }
+    .flash-memory-cell{
+      border:1px solid rgba(184,151,90,.16);
+      background:rgba(255,255,255,.026);
+      padding:10px 11px;
+      min-height:64px;
+    }
+    .flash-memory-cell strong{
+      display:block;
+      color:#f0dfbf;
+      font-family:"Cinzel", serif;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-size:.72rem;
+      margin-bottom:4px;
+    }
+    @media (max-width: 720px){
+      .flash-memory-grid{grid-template-columns:1fr;}
+    }
+
+  
+  .sparkle-reveal{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,241,196,.38) !important;
+  background:
+    linear-gradient(135deg, rgba(255,248,230,.09), rgba(184,151,90,.08)),
+    rgba(255,255,255,.03) !important;
+  box-shadow:
+    0 0 18px rgba(255,241,196,.12),
+    0 0 32px rgba(212,175,55,.10),
+    inset 0 0 0 1px rgba(255,241,196,.08);
+  animation:sparklePulse 1.6s ease;
+}
+
+.sparkle-reveal::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255,255,255,.04) 25%,
+    rgba(255,241,196,.28) 45%,
+    rgba(255,255,255,.06) 60%,
+    transparent 100%
+  );
+  transform:translateX(-120%);
+  animation:sparkleSweep 1.4s ease;
+  pointer-events:none;
+  mix-blend-mode:screen;
+}
+
+.sparkle-reveal{
+  position:relative;
+  overflow:hidden;
+  padding-top:20px;
+}
+
+.sparkle-reveal::after{
+  content:"✦ ✧ ✦";
+  position:absolute;
+  top:10px;
+  right:16px;
+
+  display:flex;
+  align-items:center;
+  gap:.28em;
+
+  color:rgba(255,241,196,.92);
+  font-size:.72rem;
+  line-height:1;
+
+  pointer-events:none;
+  user-select:none;
+
+  text-shadow:
+    0 0 8px rgba(255,241,196,.55),
+    0 0 18px rgba(212,175,55,.28);
+
+  opacity:.95;
+
+  z-index:0;
+}
+
+.sparkle-reveal > *{
+  position:relative;
+  z-index:1;
+}
+
+@keyframes sparkleSweep{
+  0%{transform:translateX(-120%); opacity:0;}
+  20%{opacity:1;}
+  100%{transform:translateX(120%); opacity:0;}
+}
+
+@keyframes sparklePulse{
+  0%{
+    transform:scale(.985);
+    filter:brightness(.92);
+  }
+  45%{
+    transform:scale(1.01);
+    filter:brightness(1.08);
+  }
+  100%{
+    transform:scale(1);
+    filter:brightness(1);
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="tag temple-title">✦ Golden Pathways · MER 103 ✦</div>
+      <h1>Channel Theory & Point Location | Study Temple</h1>
+      <p class="subtle">An enchanted board-exam study guide for Meridians, channels, point categories, locations, actions, indications, and clinical reasoning.</p>
+      <div class="hero-divider" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+    </section>
+
+    <div class="grid">
+      <section class="card strong col-9 study-modes-panel">
+        <div>
+          <h2><span class="moon">☾</span>Study Modes</h2>
+          <p>Choose the ritual you want to enter.</p>
+          <div class="toolbar">
+            <button onclick="selectMode('flashcards')">✦ Flashcards</button>
+            <button onclick="selectMode('quiz')">✦ Quiz</button>
+            <button onclick="selectMode('sorting')">✦ Pattern Sort</button>
+            <button onclick="selectMode('maps')">✦ Concept Maps</button>
+            <button onclick="selectMode('missed')">✦ Missed Rehab</button>
+          </div>
+        </div>
+        <div class="memory-box">
+          <strong>Best sequence:</strong>
+          <div class="mini">Flashcards → Quiz Chamber → Missed Rehab → Pattern Sort → Clinical Pearls → Memory Lanterns</div>
+        </div>
+      </section>
+
+      <section class="card soft col-3">
+        <h2><span class="moon">✦</span>Your Progress</h2>
+        <p class="mini">Saved in your browser on this device.</p>
+        <div class="stat clickable-stat" id="cardsStat" onclick="resetFlashProgress()" title="Reset sealed card count for this deck"><span>Cards</span><span id="cardsSeen" class="big">0 | 0</span></div>
+        <div class="stat"><span>Quiz</span><span id="quizAccuracy" class="big">0%</span></div>
+        <div class="stat"><span>Rehab</span><span id="rehabScore" class="big">0%</span></div>
+      </section>
+
+      <section id="flashcards" class="card strong col-12 tab">
+        <h2>Flashcards</h2>
+        <p><em>Say the key term | pattern | mechanism and Golden Clue out loud before flipping.</em></p>
+        <div class="row">
+          <div class="ancient-select-wrap"><select id="flashDeck" onchange="shuffleCurrentFlashDeck()">
+            <option value="all">All Decks</option>
+            <option value="deck1">Test 1 — Small Intestine</option>
+            <option value="deck2">Deck 2 — Future Deck</option>
+            <option value="deck3">Deck 3 — Future Deck</option>
+          </select></div>
+          <button onclick="flipCard()">Flip</button>
+          <button onclick="prevFlashcard()">Previous</button>
+          <button onclick="nextFlashcard()">Next</button>
+        </div>
+
+        <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip flashcard">
+          <div class="flash-inner">
+            <div class="face front">
+              <span class="tag" id="flashTag">Deck</span>
+              <div class="question" id="flashFront"></div>
+              <div class="mini"><em>Pause. Answer out loud first.</em></div>
+            </div>
+            <div class="face back">
+              <span class="tag">Revelation</span>
+              <div class="question" id="flashBack"></div>
+              <div class="memory-box" id="flashHook"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar" id="flashActionToolbar">
+          <button onclick="markFlashSealed()">Sealed</button>
+          <button onclick="markFlashFoggy()">Still Foggy</button>
+        </div>
+      </section>
+
+      <section id="quiz" class="card col-12 tab hidden">
+        <h2>Quiz Chamber</h2>
+        <p><em>Choose a deck or use Mixed Set to test whether the knowledge is truly sealed.</em></p>
+        <div class="row">
+          <div class="ancient-select-wrap"><select id="quizDeck">
+            <option value="mixed">Mixed Set</option>
+            <option value="missedOnly">Missed Questions Only</option>
+            <option value="deck1">Test 1 — Small Intestine</option>
+            <option value="deck2">Deck 2 — Future Deck</option>
+            <option value="deck3">Deck 3 — Future Deck</option>
+          </select></div>
+          <button onclick="startQuiz()">Begin</button>
+        </div>
+        <div id="quizBox" class="hidden">
+          <div class="stat"><span>Question <span id="quizNum">1</span></span><span id="quizScoreText">0 correct</span></div>
+          <div class="meter"><span id="quizMeter"></span></div>
+          <div class="question" id="quizQuestion" style="margin-top:14px;"></div>
+          <div class="answers" id="quizAnswers"></div>
+          <div id="quizExplain" class="memory-box hidden" style="margin-top:12px;"></div>
+          <div class="toolbar">
+            <button onclick="nextQuizQuestion()">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="sorting" class="card strong col-12 tab hidden">
+        <h2>Pattern Sorting</h2>
+        <p><em>Type the answer from memory. Then reveal and compare.</em></p>
+        <div id="sortArea"></div>
+        <div class="toolbar">
+          <button onclick="newSortCase()">Draw new case</button>
+          <button onclick="revealSortAnswer()">Reveal</button>
+        </div>
+        <div id="sortReveal" class="memory-box hidden"></div>
+      </section>
+
+      <section id="maps" class="card col-12 tab hidden">
+        <h2>Concept Maps</h2>
+        <h3>Small Intestine Channel Logic Map</h3>
+        <table class="table">
+          <tr><th>Region</th><th>Major Relationship</th><th>High-Yield Clue</th></tr>
+          <tr><td>Hand</td><td>Ulnar nerve | finger contraction | grip function</td><td>SI1–7</td></tr>
+          <tr><td>Elbow</td><td>Cubital tunnel | ulnar nerve</td><td>SI8</td></tr>
+          <tr><td>Shoulder</td><td>Axillary nerve | rotator cuff | scapular zig-zag</td><td>SI9–13</td></tr>
+          <tr><td>Neck</td><td>Levator scapula | SCM | cervical plexus</td><td>SI14–17</td></tr>
+          <tr><td>Face/Ear</td><td>Facial nerve | Bell’s palsy | ear/TMJ</td><td>SI18–19</td></tr>
+        </table>
+
+        <div class="divider"></div>
+
+        <h3>Point Category Memory Map</h3>
+        <table class="table">
+          <tr><th>Point</th><th>Category</th><th>Board Shortcut</th></tr>
+          <tr><td>SI1</td><td>Jing-Well | Metal</td><td>Lactation, heat, breast abscess, sensory orifices.</td></tr>
+          <tr><td>SI2</td><td>Ying-Spring | Water</td><td>Clears heat along the channel.</td></tr>
+          <tr><td>SI3</td><td>Shu-Stream | Wood | Du Mai confluent</td><td>Spine, neck, occiput, Du Mai.</td></tr>
+          <tr><td>SI4</td><td>Yuan-Source</td><td>Ulnar hand, finger contraction, grip dysfunction.</td></tr>
+          <tr><td>SI5</td><td>Jing-River | Fire</td><td>Wrist and channel heat logic.</td></tr>
+          <tr><td>SI6</td><td>Xi-Cleft</td><td>Acute shoulder pain.</td></tr>
+          <tr><td>SI7</td><td>Luo-Connecting</td><td>Finger flexors, stiffness, neck.</td></tr>
+          <tr><td>SI8</td><td>He-Sea</td><td>Cubital tunnel and ulnar nerve.</td></tr>
+        </table>
+      </section>
+
+      <section id="missed" class="card col-12 tab hidden">
+        <h2>Missed Question Rehab</h2>
+        <p><em>These are the questions you missed earlier or the ones most worth rehabbing.</em></p>
+        <div id="missedList"></div>
+      </section>
+
+      <section class="card col-6 selector-card" id="teacherLogicPanel">
+        <div class="selector-content">
+          <h2>✧ Clinical Pearls</h2>
+          <div class="note">
+            Use this section for board-style pattern recognition, differential logic, teacher traps, and high-yield reasoning.
+          </div>
+          <div id="teacherLogicContent">
+            <h3>Most Important Board-Exam Triggers</h3>
+            <table class="table">
+              <tr><th>Seeing this...</th><th>Think this...</th></tr>
+              <tr><td>Shaoyang clue cluster</td><td>Alternating fever & chills + bitter taste + nausea/vomiting + wiry pulse = Xiao Chai Hu Tang.</td></tr>
+              <tr><td>Cold limbs trap</td><td>Si Ni San = Qi constraint; Si Ni Tang = true Yang collapse.</td></tr>
+              <tr><td>Xiao Yao heat signs</td><td>Heat, irritability, or PMS heat = Jia Wei Xiao Yao San.</td></tr>
+              <tr><td>Xie Xin Tang family</td><td>Hot above + cold below + focal epigastric fullness = Ban Xia Xie Xin Tang.</td></tr>
+              <tr><td>Summer-Heat exit route</td><td>No sweating = Xiang Ru San; sweating = Liu Yi San.</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="selector-bottom">
+          <div class="ancient-select-wrap">
+            <select id="teacherLogicSelect" onchange="renderTeacherLogic()">
+              <option value="most_important" selected>Most Important</option>
+              <option value="deck1">Test 1 — Small Intestine</option>
+            <option value="deck2">Deck 2 — Future Deck</option>
+            <option value="deck3">Deck 3 — Future Deck</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card col-6 selector-card" id="memoryLanternsPanel">
+        <div class="selector-content">
+          <h2>✧ Memory Lanterns</h2>
+          <div class="note">
+            Use these vivid recall anchors to separate look-alike formulas, strengthen pattern recognition, and preserve high-yield board triggers.
+          </div>
+          <div id="memoryLanternContent">
+            <h3>Most Important Board-Exam Triggers</h3>
+            <table class="table">
+              <tr><th>Seeing this...</th><th>Think this...</th></tr>
+              <tr><td>Shaoyang</td><td>A door hinge stuck between outside and inside.</td></tr>
+              <tr><td>Si Ni San vs Si Ni Tang</td><td>Traffic stuck vs fire dying.</td></tr>
+              <tr><td>Xiao Yao vs Jia Wei</td><td>The free wanderer gets hot: add Mu Dan Pi + Zhi Zi.</td></tr>
+              <tr><td>Xie Xin Tang</td><td>Hot upstairs, cold downstairs, traffic jam in the kitchen.</td></tr>
+              <tr><td>Summer-Heat formulas</td><td>No sweat = skin gate; sweating = urine river.</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="selector-bottom">
+          <div class="ancient-select-wrap">
+            <select id="memoryLanternSelect" onchange="renderMemoryLanterns()">
+              <option value="most_important" selected>Most Important</option>
+              <option value="deck1">Test 1 — Small Intestine</option>
+            <option value="deck2">Deck 2 — Future Deck</option>
+            <option value="deck3">Deck 3 — Future Deck</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card col-12">
+        <h2>Source Note</h2>
+        <p>This temple is being constructed as a cumulative long-term board exam weapon:<br>fast recall • clinical logic • pattern recognition • differential mastery • exam confidence.</p>
+      </section>
+    </div>
+
+    <div class="footer">Trace the pathway, hear the Golden Clue, and let the point relationship become inevitable.</div>
+  </div>
+
+  <div id="sacredCycleOverlay" class="sacred-cycle-overlay" aria-hidden="true">
+    <div class="sacred-cycle-burst">
+      <div class="sacred-cycle-kicker">✦ Mastery Sealed ✦</div>
+      <h3 id="sacredCycleTitle" class="sacred-cycle-title">✦ Sacred Cycle Complete ✦</h3>
+      <p id="sacredCycleText" class="sacred-cycle-text">A full study cycle has been sealed.</p>
+    </div>
+  </div>
+
+  <script>
+    /*
+      ========================================
+      HOW TO USE THIS TEMPLATE
+      ========================================
+
+      1. Change the title, subtitle, and deck names in the HTML if you want.
+      2. Replace the sample data arrays and objects below with your real class material.
+      3. Keep the structure and logic unless you want custom behaviors.
+      4. Best places to edit: STUDY_TEMPLE_ID, flashcards, quizBank, sortCasesBase, missedQuestionBank, teacherLogicData, memoryLanternData.
+      5. Change STUDY_TEMPLE_ID for every class so saved progress and Missed Rehab never mix.
+    */
+
+    const flashcards = [
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "What is the major pathway theme of the Small Intestine channel?",
+    "back": "<strong>Correct answer:</strong> Posterior shoulder | rotator cuff | scapula | neck | ear | lateral face | ulnar nerve pathway.<br><br><strong>Why it is correct:</strong> The SI channel travels from the little finger through the ulnar side of the arm, posterior shoulder, scapular region, neck, cheek, and ear.",
+    "hook": "<strong>Golden Clue:</strong> Pinky finger → rotator cuff → neck → ear.<br><strong>Differential Trigger:</strong> SI channel specializes in posterior shoulder and scapular relationships.<br><strong>Trap Warning:</strong> Do not confuse SI scapular anatomy with only Large Intestine shoulder pathology.<br><strong>Memory Lantern:</strong> A glowing line travels from the pinky into the rotator cuff and spirals into the ear."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point opens the Du Mai?",
+    "back": "<strong>Correct answer:</strong> SI3.<br><br><strong>Why it is correct:</strong> SI3 is the Shu-Stream point and the Du Mai confluent point. It strongly affects the spine, neck, occiput, and spinal tone.",
+    "hook": "<strong>Golden Clue:</strong> SI3 = spine + occiput + Du Mai.<br><strong>Differential Trigger:</strong> SI3 affects spinal tone through the Du Mai relationship.<br><strong>Trap Warning:</strong> Do not confuse SI3 with SI6 acute shoulder pain.<br><strong>Memory Lantern:</strong> A glowing spinal river opens from the ulnar edge of the hand."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point is associated with the cubital tunnel and ulnar nerve?",
+    "back": "<strong>Correct answer:</strong> SI8.<br><br><strong>Why it is correct:</strong> SI8 is located between the olecranon and medial epicondyle in the cubital tunnel region where the ulnar nerve passes.",
+    "hook": "<strong>Golden Clue:</strong> Electric zing sensation = ulnar nerve.<br><strong>Differential Trigger:</strong> SI8 specifically relates to cubital tunnel anatomy.<br><strong>Trap Warning:</strong> Avoid deep perpendicular insertion at SI8.<br><strong>Memory Lantern:</strong> A lightning current shoots through the funny bone tunnel."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine points access the infraspinatus muscle?",
+    "back": "<strong>Correct answer:</strong> SI10 and SI11.<br><br><strong>Why it is correct:</strong> SI10 and SI11 access the infraspinatus and explain rotator cuff mechanics, shoulder dysfunction, and anterior shoulder or chest referral patterns.",
+    "hook": "<strong>Golden Clue:</strong> SI10–11 = infraspinatus.<br><strong>Differential Trigger:</strong> Infraspinatus trigger points can refer pain to the front of the shoulder and chest.<br><strong>Trap Warning:</strong> SI11 is not only a shoulder point; it also moves Qi and benefits the breasts and chest.<br><strong>Memory Lantern:</strong> A tight scapular knot throws pain across the chest wall."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine points access the supraspinatus muscle?",
+    "back": "<strong>Correct answer:</strong> SI12 and SI13.<br><br><strong>Why it is correct:</strong> SI12 and SI13 access supraspinatus, which stabilizes the humerus and assists abduction. These points are important for impingement and inability to raise the arm.",
+    "hook": "<strong>Golden Clue:</strong> SI12–13 = supraspinatus.<br><strong>Differential Trigger:</strong> Supraspinatus dysfunction can refer to lateral shoulder, deltoid, and elbow pain.<br><strong>Trap Warning:</strong> Large Intestine channel shoulder pain may involve SI channel rotator cuff dysfunction.<br><strong>Memory Lantern:</strong> A trapped shoulder tendon catches beneath the acromion."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point directly accesses levator scapula?",
+    "back": "<strong>Correct answer:</strong> SI14.<br><br><strong>Why it is correct:</strong> SI14 directly accesses the levator scapula attachment and is important for stiff neck, pain turning the head, and periscapular pain.",
+    "hook": "<strong>Golden Clue:</strong> SI14 = levator scap spasm.<br><strong>Differential Trigger:</strong> Think stiff neck and pain turning the head.<br><strong>Trap Warning:</strong> Shoulder dysfunction can create neck stiffness through fascial continuity.<br><strong>Memory Lantern:</strong> A rigid rope pulls the neck upward from the scapula."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point relates to the cervical plexus and Erb’s point region?",
+    "back": "<strong>Correct answer:</strong> SI16.<br><br><strong>Why it is correct:</strong> SI16 is a Window of Heaven point near Erb’s point and the cervical plexus region, influencing the throat, ear, neck, and sensory nerves.",
+    "hook": "<strong>Golden Clue:</strong> SI16 = cervical plexus influence.<br><strong>Differential Trigger:</strong> SI16 sits posterior to SCM and relates more to ears, voice, and cervical plexus influence.<br><strong>Trap Warning:</strong> Do not confuse SI16 with SI18 facial nerve pathology.<br><strong>Memory Lantern:</strong> A glowing nerve crossroads sits beside the SCM."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which point is strongly associated with facial nerve disorders and Bell’s palsy?",
+    "back": "<strong>Correct answer:</strong> SI18.<br><br><strong>Why it is correct:</strong> SI18 is associated with facial nerve disorders including Bell’s palsy, facial paralysis, twitching, and mouth deviation.",
+    "hook": "<strong>Golden Clue:</strong> SI18 = facial nerve point.<br><strong>Differential Trigger:</strong> Think facial paralysis and twitching.<br><strong>Trap Warning:</strong> SI19 is primarily an ear and TMJ point.<br><strong>Memory Lantern:</strong> A frozen face slowly reawakens with light."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "What is the zig-zag concept of the SI channel across the scapula?",
+    "back": "<strong>Correct answer:</strong> SI11 → SI12 → SI13 form a zig-zag route through the scapular region.<br><br><strong>Why it is correct:</strong> The pathway moves through the infraspinatus fossa, then up into the supraspinatus fossa, then toward the scapular spine.",
+    "hook": "<strong>Golden Clue:</strong> Infraspinatus fossa → supraspinatus fossa → scapular spine.<br><strong>Differential Trigger:</strong> This visual pathway explains rotator cuff continuity.<br><strong>Trap Warning:</strong> Visual scapular anatomy is heavily testable.<br><strong>Memory Lantern:</strong> A glowing zig-zag climbs across the scapula."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point is the Xi-Cleft point?",
+    "back": "<strong>Correct answer:</strong> SI6.<br><br><strong>Why it is correct:</strong> SI6 is the Xi-Cleft point and is classically associated with acute shoulder pain, including pain that feels like the shoulder is broken or dislocated.",
+    "hook": "<strong>Golden Clue:</strong> Xi-Cleft = acute pain.<br><strong>Differential Trigger:</strong> SI6 strongly treats acute shoulder pain and dislocation sensation.<br><strong>Trap Warning:</strong> Do not confuse SI6 with SI3 spinal and Du Mai effects.<br><strong>Memory Lantern:</strong> A shoulder suddenly slips out of place."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point is the Yuan-Source point?",
+    "back": "<strong>Correct answer:</strong> SI4.<br><br><strong>Why it is correct:</strong> SI4 is the Yuan-Source point and is clinically connected with ulnar nerve branches, intrinsic hand muscles, finger contraction, and grip dysfunction.",
+    "hook": "<strong>Golden Clue:</strong> SI4 = ulnar nerve hand point.<br><strong>Differential Trigger:</strong> Think intrinsic hand muscles and finger contraction.<br><strong>Trap Warning:</strong> Do not only memorize the category; connect SI4 to hand function.<br><strong>Memory Lantern:</strong> The pinky-side wrist lights up the grip muscles of the hand."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point is the Luo-Connecting point?",
+    "back": "<strong>Correct answer:</strong> SI7.<br><br><strong>Why it is correct:</strong> SI7 is the Luo-Connecting point and was emphasized for its relationship to flexor digitorum superficialis, finger flexion, grip function, and stiffness.",
+    "hook": "<strong>Golden Clue:</strong> SI7 = Luo + finger flexors.<br><strong>Differential Trigger:</strong> Think flexor digitorum superficialis and grip function.<br><strong>Trap Warning:</strong> Do not miss the teacher-emphasized muscle relationship.<br><strong>Memory Lantern:</strong> Tendons pull the fingers closed like puppet strings."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine point is associated with the axillary nerve?",
+    "back": "<strong>Correct answer:</strong> SI9.<br><br><strong>Why it is correct:</strong> SI9 stimulates the axillary nerve and posterior deltoid region, explaining its relevance for shoulder dysfunction and arm-raising difficulty.",
+    "hook": "<strong>Golden Clue:</strong> SI9 = axillary nerve + posterior deltoid.<br><strong>Differential Trigger:</strong> Think shoulder dysfunction and arm raising.<br><strong>Trap Warning:</strong> Do not group SI9 with infraspinatus points SI10–11.<br><strong>Memory Lantern:</strong> A spark awakens the back of the deltoid."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "Which Small Intestine points are Window of Heaven points?",
+    "back": "<strong>Correct answer:</strong> SI16 and SI17.<br><br><strong>Why it is correct:</strong> SI16 and SI17 are Window of Heaven points associated with throat, ears, neck, rebellious Qi, sensory orifices, and sudden disorders.",
+    "hook": "<strong>Golden Clue:</strong> SI16–17 = Window of Heaven pair.<br><strong>Differential Trigger:</strong> SI16 is more posterior SCM with ears, voice, and cervical plexus; SI17 is more anterior SCM with throat and rebellious Lung or Stomach Qi.<br><strong>Trap Warning:</strong> Do not collapse SI16 and SI17 into the same function without location logic.<br><strong>Memory Lantern:</strong> Two temple windows open on either side of the SCM."
+  },
+  {
+    "deck": "deck1",
+    "tag": "Test 1 — Small Intestine",
+    "front": "What is the needling reminder for SI19?",
+    "back": "<strong>Correct answer:</strong> Needle SI19 with the mouth open.<br><br><strong>Why it is correct:</strong> SI19 is an ear and TMJ point. Opening the mouth helps access the point properly in the preauricular depression.",
+    "hook": "<strong>Golden Clue:</strong> SI19 = ear/TMJ + mouth open.<br><strong>Differential Trigger:</strong> Dr. Lau’s mnemonic: SJ21 - SI19 = GB2.<br><strong>Trap Warning:</strong> Do not confuse SI19 with SI18 facial nerve point.<br><strong>Memory Lantern:</strong> The jaw opens like a gate beside the ear."
+  }
+];
+
+const quizBank = [
+  {
+    "deck": "deck1",
+    "q": "Which Small Intestine point is the Du Mai confluent point?",
+    "options": [
+      "SI3",
+      "SI4",
+      "SI6",
+      "SI8"
+    ],
+    "answer": 0,
+    "exp": "SI3 opens the Du Mai and strongly affects the spine, neck, occiput, and suboccipital tone relationships.",
+    "golden": "Golden Clue: SI3 = spine + Du Mai."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which point lies in the cubital tunnel region?",
+    "options": [
+      "SI5",
+      "SI6",
+      "SI7",
+      "SI8"
+    ],
+    "answer": 3,
+    "exp": "SI8 lies between the olecranon and medial epicondyle where the ulnar nerve passes through the cubital tunnel.",
+    "golden": "Golden Clue: Electric zing = ulnar nerve = SI8."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which muscle is accessed by SI10 and SI11?",
+    "options": [
+      "Supraspinatus",
+      "Teres minor",
+      "Infraspinatus",
+      "Levator scapula"
+    ],
+    "answer": 2,
+    "exp": "SI10 and SI11 access the infraspinatus and rotator cuff mechanics.",
+    "golden": "Golden Clue: SI10–11 = infraspinatus."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which muscle is accessed by SI12 and SI13?",
+    "options": [
+      "Infraspinatus",
+      "Supraspinatus",
+      "Teres minor",
+      "Levator scapula"
+    ],
+    "answer": 1,
+    "exp": "SI12 and SI13 access the supraspinatus, which stabilizes the humerus and assists abduction.",
+    "golden": "Golden Clue: SI12–13 = supraspinatus."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which Small Intestine point is associated with levator scapula spasm?",
+    "options": [
+      "SI11",
+      "SI12",
+      "SI14",
+      "SI18"
+    ],
+    "answer": 2,
+    "exp": "SI14 directly accesses the levator scapula attachment and is heavily associated with stiff neck patterns and pain turning the head.",
+    "golden": "Golden Clue: SI14 = levator scap."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which Small Intestine point is strongly associated with Bell’s palsy?",
+    "options": [
+      "SI16 — posterior SCM | cervical plexus influence",
+      "SI17 — anterior SCM | throat and rebellious Qi",
+      "SI18 — facial nerve | mouth deviation",
+      "SI19 — ear and TMJ | mouth open needling"
+    ],
+    "answer": 2,
+    "exp": "SI18 is associated with the facial nerve and facial paralysis disorders including Bell’s palsy, twitching, and mouth deviation.",
+    "golden": "Golden Clue: SI18 = facial nerve point."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which points are Window of Heaven points?",
+    "options": [
+      "SI14 and SI15",
+      "SI15 and SI16",
+      "SI16 and SI17",
+      "SI17 and SI18"
+    ],
+    "answer": 2,
+    "exp": "SI16 and SI17 are Window of Heaven points associated with the neck, throat, rebellious Qi, and sensory orifices.",
+    "golden": "Golden Clue: SI16–17 = Window of Heaven pair."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which point is associated with the axillary nerve?",
+    "options": [
+      "SI8 — cubital tunnel region",
+      "SI9 — posterior deltoid region",
+      "SI10 — infraspinatus region",
+      "SI11 — scapular center region"
+    ],
+    "answer": 1,
+    "exp": "SI9 stimulates the axillary nerve and posterior deltoid region, explaining its use in shoulder dysfunction and arm-raising difficulty.",
+    "golden": "Golden Clue: SI9 = axillary nerve."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which point category belongs to SI7?",
+    "options": [
+      "Xi-Cleft",
+      "Yuan-Source",
+      "Luo-Connecting",
+      "He-Sea"
+    ],
+    "answer": 2,
+    "exp": "SI7 is the Luo-Connecting point and strongly relates to finger flexor mechanics, stiffness, and flexor digitorum superficialis.",
+    "golden": "Golden Clue: SI7 = Luo + finger stiffness."
+  },
+  {
+    "deck": "deck1",
+    "q": "What is the major clinical image of SI6?",
+    "options": [
+      "Chronic facial paralysis with mouth deviation",
+      "Acute shoulder pain with a broken or dislocated sensation",
+      "Cubital tunnel tingling with electric ulnar nerve zing",
+      "Stiff neck from levator scapula spasm"
+    ],
+    "answer": 1,
+    "exp": "SI6 is the Xi-Cleft point associated with acute shoulder pain and a sensation like the shoulder is broken or dislocated.",
+    "golden": "Golden Clue: Xi-Cleft = acute pain."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which ear-region location relationship did Dr. Lau use as a mnemonic for SI19?",
+    "options": [
+      "SJ17 - SI19 = GB1",
+      "SJ21 - SI19 = GB2",
+      "SI18 - SI16 = Ren2",
+      "GB20 - SI18 = SJ2"
+    ],
+    "answer": 1,
+    "exp": "Dr. Lau emphasized SJ21 - SI19 = GB2 as a location shortcut around the ear region.",
+    "golden": "Golden Clue: 21 - 19 = 2."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which point is the Yuan-Source point of the Small Intestine channel?",
+    "options": [
+      "SI3",
+      "SI4",
+      "SI5",
+      "SI6"
+    ],
+    "answer": 1,
+    "exp": "SI4 is the Yuan-Source point and relates to ulnar nerve branches, intrinsic hand muscles, finger contraction, and grip dysfunction.",
+    "golden": "Golden Clue: SI4 = Yuan-Source + ulnar hand function."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which pair best describes the SI channel rotator cuff zig-zag?",
+    "options": [
+      "SI1 → SI3 → SI5",
+      "SI8 → SI9 → SI10",
+      "SI11 → SI12 → SI13",
+      "SI16 → SI17 → SI18"
+    ],
+    "answer": 2,
+    "exp": "The zig-zag concept follows SI11 through SI12 to SI13 across the scapular fossae and scapular spine region.",
+    "golden": "Golden Clue: SI11 → SI12 → SI13 = scapular zig-zag."
+  },
+  {
+    "deck": "deck1",
+    "q": "Which point is the primary ear and TMJ point requiring the mouth open during needling?",
+    "options": [
+      "SI16 — near posterior SCM",
+      "SI17 — near anterior SCM",
+      "SI18 — facial region",
+      "SI19 — preauricular region"
+    ],
+    "answer": 3,
+    "exp": "SI19 is located in the preauricular region and is needled with the mouth open. It is strongly associated with ear and TMJ disorders.",
+    "golden": "Golden Clue: SI19 = ear/TMJ + mouth open."
+  },
+  {
+    "deck": "deck1",
+    "q": "What is the best simple memory story for the SI channel pathway?",
+    "options": [
+      "Pinky finger → posterior shoulder → scapula → neck → ear",
+      "Ring finger → lateral arm → temple → ear → eyebrow",
+      "Thumb → anterior shoulder → chest → throat → nose",
+      "Index finger → anterior shoulder → jaw → opposite nostril"
+    ],
+    "answer": 0,
+    "exp": "The SI channel pathway is best remembered as traveling from the little finger through the ulnar arm, posterior shoulder and scapula, neck, cheek, and ear.",
+    "golden": "Golden Clue: Pinky → rotator cuff → neck → ear."
+  }
+];
+
+const sortCasesBase = [
+  {
+    "stem": "Patient has stiff neck, inability to turn the head, and periscapular pain. Which Small Intestine point relationship is most important?",
+    "answer": "SI14 | Levator scapula",
+    "why": "SI14 directly accesses levator scapula and is heavily associated with neck rigidity and scapular tension."
+  },
+  {
+    "stem": "Patient experiences an electric zing sensation near the medial elbow during needling. Which anatomical structure was contacted?",
+    "answer": "Ulnar nerve at SI8",
+    "why": "SI8 lies in the cubital tunnel between the olecranon and medial epicondyle where the ulnar nerve passes."
+  },
+  {
+    "stem": "Patient has inability to raise the arm with supraspinatus impingement. Which points are most associated?",
+    "answer": "SI12 and SI13",
+    "why": "SI12 and SI13 access supraspinatus and are strongly associated with shoulder abduction dysfunction."
+  },
+  {
+    "stem": "Patient has facial paralysis, twitching, and mouth deviation. Which point should immediately come to mind?",
+    "answer": "SI18",
+    "why": "SI18 is the facial nerve point and is strongly associated with Bell’s palsy and facial paralysis patterns."
+  },
+  {
+    "stem": "The question mentions posterior SCM, ears, voice, and cervical plexus influence. Which point is being tested?",
+    "answer": "SI16",
+    "why": "SI16 is a Window of Heaven point near Erb’s point and the cervical plexus region."
+  },
+  {
+    "stem": "The question asks for an acute shoulder pain point that feels like a shoulder dislocation. Which category logic helps?",
+    "answer": "SI6 | Xi-Cleft",
+    "why": "Xi-Cleft points treat acute pain, and SI6 is classically emphasized for acute shoulder pain."
+  }
+];
+
+const missedQuestionBank = [];
+
+function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    const STORAGE_KEYS = {
+      flashState: 'mer103_si_test1_flashState_v1',
+      quizStats: 'mer103_si_test1_quizStats_v1',
+      rehabStats: 'mer103_si_test1_rehabStats_v1',
+      missedDeck: 'mer103_si_test1_missedDeck_v1',
+      masterySeen: 'mer103_si_test1_masterySeen_v1'
+    };
+
+    function slugifyText(value){
+      return String(value || '')
+        .toLowerCase()
+        .replace(/&amp;/g, 'and')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function getQuestionId(item, fallbackDeck = 'general'){
+      if(item.id) return item.id;
+      const seed = item.q || item.front || item.stem || item.a || 'card';
+      return `${fallbackDeck}__${slugifyText(seed).slice(0, 120)}`;
+    }
+
+    const quizLookup = {};
+    quizBank.forEach((item, idx) => {
+      item.id = getQuestionId(item, item.deck || `quiz${idx}`);
+      quizLookup[item.id] = item;
+    });
+
+    flashcards.forEach((item, idx) => {
+      item.id = getQuestionId(item, item.deck || `flash${idx}`);
+    });
+
+    const defaultFlashState = { sealedIds: [], foggyIds: [] };
+    let flashState = JSON.parse(localStorage.getItem(STORAGE_KEYS.flashState) || 'null') || defaultFlashState;
+    if(!Array.isArray(flashState.sealedIds)) flashState.sealedIds = [];
+    if(!Array.isArray(flashState.foggyIds)) flashState.foggyIds = [];
+
+    let flashSeen = flashState.sealedIds.length;
+    let quizStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.quizStats) || '{"right":0,"total":0}');
+    let rehabStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.rehabStats) || '{"right":0,"total":0}');
+
+    function buildMissedEntryFromQuestion(question){
+      return {
+        id: question.id,
+        deck: question.deck,
+        q: question.q,
+        a: question.options?.[question.answer] ?? '',
+        options: Array.isArray(question.options) ? [...question.options] : [],
+        why: question.exp || '',
+        shaky: false,
+        masteryCount: 0,
+        timesMissed: 1,
+        lastUpdated: Date.now()
+      };
+    }
+
+    function normalizeMissedDeck(rawDeck){
+      if(!Array.isArray(rawDeck)) return [];
+      const normalized = [];
+      rawDeck.forEach((item, idx) => {
+        const fallbackId = getQuestionId(item, item.deck || `missed${idx}`);
+        const fromQuiz = item.id && quizLookup[item.id] ? quizLookup[item.id] : null;
+        const qText = item.q || fromQuiz?.q || '';
+        const options = Array.isArray(item.options) && item.options.length ? [...item.options] : (fromQuiz?.options ? [...fromQuiz.options] : []);
+        const answerText = item.a || (typeof item.answer === 'number' && options[item.answer] ? options[item.answer] : '') || (fromQuiz && fromQuiz.options?.[fromQuiz.answer]) || '';
+        if(!qText || !options.length || !answerText) return;
+        normalized.push({
+          id: item.id || fallbackId,
+          deck: item.deck || fromQuiz?.deck || 'missed',
+          q: qText,
+          a: answerText,
+          options,
+          why: item.why || fromQuiz?.exp || '',
+          shaky: Boolean(item.shaky),
+          masteryCount: Number(item.masteryCount || item.correctStreak || 0),
+          timesMissed: Number(item.timesMissed || 1),
+          lastUpdated: Number(item.lastUpdated || Date.now())
+        });
+      });
+      return normalized;
+    }
+
+    const legacyMissed = [];
+    let missedDeckState = normalizeMissedDeck(JSON.parse(localStorage.getItem(STORAGE_KEYS.missedDeck) || 'null') || legacyMissed);
+    let missedState = missedDeckState;
+    let quizMissedDeck = missedDeckState;
+    let quizMissedProgress = {};
+    let masterySeen = JSON.parse(localStorage.getItem(STORAGE_KEYS.masterySeen) || '{}');
+
+    function saveStats(){
+      flashSeen = flashState.sealedIds.length;
+      localStorage.setItem(STORAGE_KEYS.flashState, JSON.stringify(flashState));
+      localStorage.setItem(STORAGE_KEYS.quizStats, JSON.stringify(quizStats));
+      localStorage.setItem(STORAGE_KEYS.rehabStats, JSON.stringify(rehabStats));
+      localStorage.setItem(STORAGE_KEYS.missedDeck, JSON.stringify(missedDeckState));
+      localStorage.setItem(STORAGE_KEYS.masterySeen, JSON.stringify(masterySeen));
+      localStorage.removeItem('template_flashSeen');
+      localStorage.removeItem('template_missedState');
+      localStorage.removeItem('template_quizMissedDeck');
+      localStorage.removeItem('template_quizMissedProgress');
+      updateStats();
+    }
+
+    function updateMissedAliases(){
+      missedState = missedDeckState;
+      quizMissedDeck = missedDeckState;
+    }
+
+    function addQuestionToMissed(question){
+      if(!question || !question.id) return;
+      const existing = missedDeckState.find(item => item.id === question.id);
+      if(existing){
+        existing.timesMissed = Number(existing.timesMissed || 0) + 1;
+        existing.masteryCount = 0;
+        existing.lastUpdated = Date.now();
+      } else {
+        missedDeckState.unshift(buildMissedEntryFromQuestion(question));
+      }
+      updateMissedAliases();
+      saveStats();
+    }
+
+    function registerMissedSuccess(questionId){
+      const index = missedDeckState.findIndex(item => item.id === questionId);
+      if(index === -1) return false;
+      const entry = missedDeckState[index];
+      entry.masteryCount = Number(entry.masteryCount || 0) + 1;
+      entry.lastUpdated = Date.now();
+      const mastered = entry.masteryCount >= 3;
+      if(mastered){
+        const finished = missedDeckState.splice(index, 1)[0];
+        masterySeen[questionId] = true;
+        showSacredCycleComplete(`✦ Sacred Cycle Complete ✦`, `Missed question mastered: ${finished.q}`);
+      }
+      updateMissedAliases();
+      saveStats();
+      return mastered;
+    }
+
+    function registerMissedFailure(questionId){
+      const entry = missedDeckState.find(item => item.id === questionId);
+      if(!entry) return;
+      entry.masteryCount = 0;
+      entry.lastUpdated = Date.now();
+      saveStats();
+    }
+
+    function showSacredCycleComplete(title, text){
+      const overlay = document.getElementById('sacredCycleOverlay');
+      const titleEl = document.getElementById('sacredCycleTitle');
+      const textEl = document.getElementById('sacredCycleText');
+      if(!overlay || !titleEl || !textEl) return;
+      titleEl.textContent = title || '✦ Sacred Cycle Complete ✦';
+      textEl.textContent = text || 'A full study cycle has been sealed.';
+      overlay.classList.remove('show');
+      void overlay.offsetWidth;
+      overlay.classList.add('show');
+      clearTimeout(showSacredCycleComplete._timer);
+      showSacredCycleComplete._timer = setTimeout(() => overlay.classList.remove('show'), 1800);
+    }
+
+    const teacherLogicData = {
+  "most_important": {
+    "title": "Most Important Board-Exam Triggers",
+    "headers": [
+      "Seeing this...",
+      "Think this..."
+    ],
+    "rows": [
+      [
+        "SI3",
+        "Du Mai | spine | occiput"
+      ],
+      [
+        "SI8",
+        "Cubital tunnel | ulnar nerve"
+      ],
+      [
+        "SI10–11",
+        "Infraspinatus"
+      ],
+      [
+        "SI12–13",
+        "Supraspinatus"
+      ],
+      [
+        "SI14",
+        "Levator scapula"
+      ],
+      [
+        "SI18",
+        "Facial nerve | Bell’s palsy"
+      ]
+    ]
+  },
+  "deck1": {
+    "title": "Test 1 — Small Intestine Clinical Pearls",
+    "headers": [
+      "Concept",
+      "Clinical Pearl"
+    ],
+    "rows": [
+      [
+        "SI pathway",
+        "Think pinky finger → ulnar arm → posterior shoulder → scapula → neck → ear → lateral face."
+      ],
+      [
+        "SI3",
+        "Suboccipital muscles regulate spinal tone. SI3 opens the Du Mai and influences the posterior spinal relationship."
+      ],
+      [
+        "SI4",
+        "Ulnar nerve branches help explain finger contraction, intrinsic hand muscle function, and grip dysfunction."
+      ],
+      [
+        "SI7",
+        "Flexor digitorum superficialis relationship explains finger flexion, grip function, and finger stiffness."
+      ],
+      [
+        "SI8",
+        "Use caution with insertion because the ulnar nerve lies directly in the cubital tunnel."
+      ],
+      [
+        "SI10–13",
+        "The SI channel behaves like a rotator cuff channel across the scapula."
+      ],
+      [
+        "SI11",
+        "Not only a shoulder point; it also moves Qi, unbinds the chest, and benefits the breasts."
+      ],
+      [
+        "SI12–13",
+        "Large Intestine shoulder pain may actually involve supraspinatus and SI channel dysfunction."
+      ],
+      [
+        "SI14",
+        "Continuous fascial fibers connect supraspinatus and levator scapula, explaining neck stiffness from shoulder dysfunction."
+      ],
+      [
+        "SI16",
+        "Think cervical plexus influence rather than memorizing every individual nerve branch."
+      ],
+      [
+        "SI19",
+        "Mouth open during needling. Use Dr. Lau’s mnemonic: SJ21 - SI19 = GB2."
+      ]
+    ]
+  }
+};
+
+const memoryLanternData = {
+  "most_important": {
+    "title": "Most Important Board-Exam Triggers",
+    "headers": [
+      "Seeing this...",
+      "Think this..."
+    ],
+    "rows": [
+      [
+        "SI3",
+        "A glowing spinal river opens up the back."
+      ],
+      [
+        "SI8",
+        "Lightning strikes the funny bone tunnel."
+      ],
+      [
+        "SI10–13",
+        "A zig-zag path climbs the scapula."
+      ],
+      [
+        "SI14",
+        "A rigid rope pulls the neck upward."
+      ],
+      [
+        "SI18",
+        "A frozen face slowly reawakens."
+      ]
+    ]
+  },
+  "deck1": {
+    "title": "Test 1 — Small Intestine Memory Lanterns",
+    "headers": [
+      "Topic",
+      "Memory Lantern"
+    ],
+    "rows": [
+      [
+        "Small Intestine pathway",
+        "Pinky finger → rotator cuff → neck → ear."
+      ],
+      [
+        "SI zig-zag concept",
+        "A glowing zig-zag climbs across the scapular fossae."
+      ],
+      [
+        "SI4",
+        "The pinky-side wrist lights up the grip muscles of the hand."
+      ],
+      [
+        "SI7",
+        "Tendons pull the fingers closed like puppet strings."
+      ],
+      [
+        "SI8",
+        "Electric current shoots through the cubital tunnel."
+      ],
+      [
+        "SI10–11",
+        "A scapular knot throws pain across the chest wall."
+      ],
+      [
+        "SI12–13",
+        "A trapped tendon catches beneath the acromion."
+      ],
+      [
+        "SI14",
+        "A rope of tension climbs from scapula into the neck."
+      ],
+      [
+        "SI16",
+        "A nerve crossroads glows beside the SCM."
+      ],
+      [
+        "SI18",
+        "Facial light slowly returns after paralysis."
+      ],
+      [
+        "SI19",
+        "The jaw opens like a gate beside the ear."
+      ]
+    ]
+  }
+};
+
+// Deck-specific selectors always fall back to Most Important if left empty.
+
+function renderSelectableTable(targetId, dataObj, selectedKey){
+  const target = document.getElementById(targetId);
+  if(!target) return;
+  let data = dataObj[selectedKey];
+  if(!data || !Array.isArray(data.rows) || data.rows.length === 0){
+    data = dataObj["most_important"];
+  }
+  if(!data || !Array.isArray(data.rows) || data.rows.length === 0){
+    target.innerHTML = '<h3>Most Important Board-Exam Triggers</h3><table class="table"><tr><th>Seeing this...</th><th>Think this...</th></tr><tr><td>Repeated teacher clue</td><td>High-yield board trigger.</td></tr></table>';
+    return;
+  }
+  const headers = Array.isArray(data.headers) && data.headers.length ? data.headers : ['Seeing this...', 'Think this...'];
+  const rows = data.rows;
+  const headerHtml = '<tr>' + headers.map(h => `<th>${normalizeDisplayText(h)}</th>`).join('') + '</tr>';
+  const rowHtml = rows.map(row => '<tr>' + row.map(cell => `<td>${normalizeDisplayText(cell)}</td>`).join('') + '</tr>').join('');
+  target.innerHTML = `<h3>${normalizeDisplayText(data.title || 'Most Important Board-Exam Triggers')}</h3><table class="table">${headerHtml}${rowHtml}</table>`;
+}
+
+function renderTeacherLogic(){
+      const select = document.getElementById('teacherLogicSelect');
+      let selected = select ? (select.value || 'most_important') : 'most_important';
+      if(!teacherLogicData[selected] || !Array.isArray(teacherLogicData[selected].rows) || !teacherLogicData[selected].rows.length){
+        selected = 'most_important';
+        if(select) select.value = 'most_important';
+      }
+      renderSelectableTable('teacherLogicContent', teacherLogicData, selected);
+    }
+    function renderMemoryLanterns(){
+      const select = document.getElementById('memoryLanternSelect');
+      let selected = select ? (select.value || 'most_important') : 'most_important';
+      if(!memoryLanternData[selected] || !Array.isArray(memoryLanternData[selected].rows) || !memoryLanternData[selected].rows.length){
+        selected = 'most_important';
+        if(select) select.value = 'most_important';
+      }
+      renderSelectableTable('memoryLanternContent', memoryLanternData, selected);
+    }
+
+
+    function enforceDefaultStudyPanels(){
+      const pearlsSelect = document.getElementById('teacherLogicSelect');
+      const lanternSelect = document.getElementById('memoryLanternSelect');
+      if(pearlsSelect && (!pearlsSelect.value || !teacherLogicData[pearlsSelect.value])) pearlsSelect.value = 'most_important';
+      if(lanternSelect && (!lanternSelect.value || !memoryLanternData[lanternSelect.value])) lanternSelect.value = 'most_important';
+      renderTeacherLogic();
+      renderMemoryLanterns();
+    }
+
+    function activatePanel(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.classList.remove('channel-activate');
+      void el.offsetWidth;
+      el.classList.add('channel-activate');
+    }
+
+    function updateStats(){
+      const activeFlashDeck = document.getElementById('flashDeck')?.value || 'all';
+      const deckCards = getFlashDeckCards(activeFlashDeck);
+      const sealedInDeck = deckCards.filter(card => flashState.sealedIds.includes(card.id)).length;
+      document.getElementById('cardsSeen').textContent = `${sealedInDeck} | ${deckCards.length}`;
+      document.getElementById('quizAccuracy').textContent = quizStats.total ? Math.round((quizStats.right/quizStats.total)*100) + '%' : '0%';
+      document.getElementById('rehabScore').textContent = String(missedDeckState.length || 0);
+    }
+    function resetFlashProgress(){
+      const activeFlashDeck = document.getElementById('flashDeck')?.value || 'all';
+      const deckIds = getFlashDeckCards(activeFlashDeck).map(card => card.id);
+      flashState.sealedIds = flashState.sealedIds.filter(id => !deckIds.includes(id));
+      flashState.foggyIds = flashState.foggyIds.filter(id => !deckIds.includes(id));
+      flashSeen = flashState.sealedIds.length;
+      saveStats();
+      renderFlashcard();
+    }
+    function showTab(id){
+      document.querySelectorAll('.tab').forEach(t=>t.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function selectMode(id){
+      showTab(id);
+      if(id === 'flashcards') shuffleCurrentFlashDeck();
+      if(id === 'sorting') reshuffleSortCases();
+      if(id === 'quiz') resetQuizView();
+      if(id === 'missed') shuffleMissedPanels();
+    }
+
+    let flashDeckShuffled = [];
+    let flashIndex = 0;
+    let flashSessionTotal = 0;
+    let flashSessionSealed = 0;
+    let flashShowingTicket = false;
+    let quizShowingTicket = false;
+    let flashFoggyMap = JSON.parse(localStorage.getItem('mer103_si_test1_flashFoggyMap_v1') || '{}');
+
+    function getFlashcardKey(card){
+      return `${card.deck}||${card.front}`;
+    }
+    function saveFlashFoggyMap(){
+      localStorage.setItem('mer103_si_test1_flashFoggyMap_v1', JSON.stringify(flashFoggyMap));
+    }
+    function updateFlashcardFoggyMarker(card){
+      const el = document.getElementById('flashcard');
+      if(!el || !card) return;
+      const isFoggy = !!flashFoggyMap[getFlashcardKey(card)];
+      el.classList.toggle('foggy-marker', isFoggy);
+    }
+
+    function getFlashDeckCards(deck){
+      return deck === 'all' ? flashcards : flashcards.filter(f => f.deck === deck);
+    }
+    function getFilteredFlashcards(){
+      const deck = document.getElementById('flashDeck').value;
+      return getFlashDeckCards(deck);
+    }
+    function resetFlashcardToQuestionSide(){
+      const flashcardEl = document.getElementById('flashcard');
+      if(flashcardEl) flashcardEl.classList.remove('flipped');
+    }
+
+    function renderFlashcard(){
+      loadFlashcard();
+    }
+    function shuffleCurrentFlashDeck(){
+      const deck = document.getElementById('flashDeck').value;
+      flashDeckShuffled = shuffle(getFlashDeckCards(deck));
+      currentFlashCards = flashDeckShuffled;
+      flashIndex = 0;
+      flashShowingTicket = false;
+      resetFlashcardToQuestionSide();
+      setFlashActionButtonsVisibility(true);
+      const flashcardEl = document.getElementById('flashcard');
+      if(flashcardEl){
+        flashcardEl.classList.remove('hidden');
+        flashcardEl.classList.remove('flipped');
+      }
+      const ticket = document.getElementById('flashTicket');
+      if(ticket) ticket.remove();
+      renderFlashcard();
+      updateStats();
+    }
+    function setFlashActionButtonsVisibility(show){
+      const toolbar = document.getElementById('flashActionToolbar');
+      if(!toolbar) return;
+      toolbar.classList.toggle('hidden', !show);
+    }
+    function showFlashGoldenTicket(){
+      flashShowingTicket = true;
+      const flashcardEl = document.getElementById('flashcard');
+      flashcardEl.classList.add('hidden');
+      resetFlashcardToQuestionSide();
+      setFlashActionButtonsVisibility(false);
+      const selectedDeck = document.getElementById('flashDeck');
+      const deckLabel = selectedDeck.options[selectedDeck.selectedIndex].text;
+      const rehabCount = Object.keys(flashFoggyMap).filter(k => k.startsWith((selectedDeck.value === 'all' ? '' : selectedDeck.value + '||'))).length;
+      const section = document.getElementById('flashcards');
+      let ticket = document.getElementById('flashTicket');
+      if(!ticket){
+        ticket = document.createElement('div');
+        ticket.id = 'flashTicket';
+        ticket.className = 'golden-ticket';
+        section.appendChild(ticket);
+      }
+      ticket.innerHTML = `
+        <div class="ticket-tag">✦ Sacred Cycle Complete ✦</div>
+        <h3>${smartCapitalize(deckLabel)} complete.</h3>
+        <p>You have reached the end of this flashcard cycle. Seal the shape of the question, then begin again while the pathways are still warm.</p>
+        <div class="ticket-score">
+          <div class="ticket-pill"><strong>Cards This Round</strong>${flashSessionTotal}</div>
+          <div class="ticket-pill"><strong>Cards Sealed This Round</strong>${flashSessionSealed}</div>
+          <div class="ticket-pill"><strong>Foggy Marks Stored</strong>${rehabCount}</div>
+        </div>
+        <div class="toolbar"><button onclick="restartFlashcards()">Begin Again</button></div>
+      `;
+    }
+    function restartFlashcards(){
+      const ticket = document.getElementById('flashTicket');
+      if(ticket) ticket.remove();
+      resetFlashcardToQuestionSide();
+      setFlashActionButtonsVisibility(true);
+      shuffleCurrentFlashDeck();
+    }
+
+    function escapeHtml(value){
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function stripHtml(value){
+      return String(value ?? '').replace(/<[^>]*>/g, ' ');
+    }
+
+    function getFlashMemoryPack(card){
+      const text = `${card.front || ''} ${stripHtml(card.back || '')} ${stripHtml(card.hook || '')}`.toLowerCase();
+      const pack = {
+        differential: 'Identify the point category and anatomical relationship first, then let the clinical clue choose the point.',
+        trap: 'Do NOT memorize this as an isolated fact. Match the point to its anatomy, category, and clinical clue.',
+        lantern: 'Compress the card into one point-location trigger before moving on.'
+      };
+
+      if(text.includes('harmonizing')){
+        pack.differential = 'Harmonizing formulas fix relationship problems: pivot, Liver/Spleen, ascent/descent, or summer damp pathways.';
+        pack.trap = 'Do NOT treat these as purely excess or purely deficient formulas unless the clue cluster clearly says so.';
+        pack.lantern = 'A mediator at the center table restores communication between systems.';
+      }
+      if(text.includes('shaoyang') || text.includes('half exterior') || text.includes('alternating fever')){
+        pack.differential = 'Shaoyang is its own pivot layer: not fully exterior, not fully interior.';
+        pack.trap = 'Do NOT call Shaoyang a simple Taiyang + Yangming combination.';
+        pack.lantern = 'A moonlit hinge stuck halfway between outside and inside.';
+      }
+      if(text.includes('xiao chai hu tang') || text.includes('chai hu') && text.includes('huang qin')){
+        pack.differential = 'Use Xiao Chai Hu Tang for the Shaoyang cluster: alternating fever/chills, bitter taste, nausea, wiry pulse.';
+        pack.trap = 'Do NOT chase nausea alone; the board clue is nausea plus the pivot signs.';
+        pack.lantern = 'Chai Hu opens the hinge while Huang Qin clears heat trapped behind it.';
+      }
+      if(text.includes('ban xia') && text.includes('sheng jiang') && !text.includes('xie xin')){
+        pack.differential = 'Ban Xia + Sheng Jiang redirect rebellious Stomach Qi downward.';
+        pack.trap = 'Do NOT treat vomiting as random; in this point family it signals Stomach Qi rebellion.';
+        pack.lantern = 'A spiral of nausea turns downward and settles into the Middle Burner.';
+      }
+      if(text.includes('ren shen') || text.includes('da zao')){
+        pack.differential = 'Middle Qi support protects the Spleen/Stomach while the formula harmonizes Shaoyang.';
+        pack.trap = 'Do NOT forget the formula treats the pathogen without sacrificing the Middle Burner.';
+        pack.lantern = 'A small hearth keeps the center strong while the pivot is repaired.';
+      }
+      if(text.includes('chai hu jia long gu mu li tang') || text.includes('long gu') || text.includes('mu li')){
+        pack.differential = 'Think Xiao Chai Hu Tang pattern plus Shen disturbance, fright, palpitations, shock, or insomnia.';
+        pack.trap = 'Do NOT choose it for basic Shaoyang unless the Shen/fright layer appears.';
+        pack.lantern = 'Dragon bone and oyster shell anchor a startled spirit back into the body.';
+      }
+      if(text.includes('si ni san')){
+        pack.differential = 'Si Ni San = cold extremities from constrained Qi and Liver/Spleen disharmony.';
+        pack.trap = 'Do NOT confuse with Si Ni Tang; Si Ni San is Qi constraint, not Yang collapse.';
+        pack.lantern = 'A green Liver vine knots around the Earth center, blocking warmth from reaching the fingers.';
+      }
+      if(text.includes('si ni tang')){
+        pack.differential = 'Si Ni Tang = true Yang deficiency/collapse with severe cold, diarrhea, fatigue, weak pulse, or collapse.';
+        pack.trap = 'Do NOT choose Si Ni Tang for stress digestion or simple Qi stagnation cold limbs.';
+        pack.lantern = 'Fu Zi and Gan Jiang rush in like firekeepers rescuing a dying flame.';
+      }
+      if(text.includes('xiao yao san') && !text.includes('jia wei')){
+        pack.differential = 'Xiao Yao San = Liver constraint + Blood deficiency + Spleen deficiency.';
+        pack.trap = 'Do NOT jump to Jia Wei unless heat/irritability is emphasized.';
+        pack.lantern = 'The overwhelmed woman formula: move Liver, nourish Blood, strengthen Spleen.';
+      }
+      if(text.includes('jia wei xiao yao san') || text.includes('mu dan pi') || text.includes('zhi zi')){
+        pack.differential = 'Jia Wei Xiao Yao San = Xiao Yao San pattern plus constrained Heat, especially irritability or PMS heat.';
+        pack.trap = 'Do NOT pick plain Xiao Yao San when heat signs are the loud clue.';
+        pack.lantern = 'The free wanderer puts on a heat-clearing crown: Mu Dan Pi + Zhi Zi.';
+      }
+      if(text.includes('tong xie yao fang') || text.includes('painful diarrhea') || text.includes('relieved by bowel')){
+        pack.differential = 'Tong Xie Yao Fang = Liver overacting on Spleen with painful diarrhea relieved after bowel movement.';
+        pack.trap = 'Do NOT confuse with cold diarrhea or damp-heat diarrhea; the key is pain relieved after stool passes.';
+        pack.lantern = 'The Liver knot squeezes the Spleen until the bowel movement briefly opens the pressure valve.';
+      }
+      if(text.includes('ban xia xie xin tang') || text.includes('hot above') || text.includes('cold below') || text.includes('pi syndrome') || text.includes('glomus')){
+        pack.differential = 'Ban Xia Xie Xin Tang = hot above, cold below, clumping in the Middle Burner.';
+        pack.trap = 'Do NOT separate the symptoms; nausea/vomiting + diarrhea + focal fullness belong to one mixed pattern.';
+        pack.lantern = 'Hot upstairs, cold downstairs, traffic jam in the kitchen.';
+      }
+      if(text.includes('gan cao xie xin tang') || text.includes('hu huo')){
+        pack.differential = 'Gan Cao Xie Xin Tang = Xie Xin Tang family with more Zhi Gan Cao and Hu Huo/Shen-sleep-emotional disturbance.';
+        pack.trap = 'Do NOT choose it just because there is fullness; look for the extra calming/moderating need.';
+        pack.lantern = 'More honey-fried licorice soothes the chaotic center and unsettled spirit.';
+      }
+      if(text.includes('sheng jiang xie xin tang') || text.includes('sloshing') || text.includes('borborygmus')){
+        pack.differential = 'Sheng Jiang Xie Xin Tang = Ban Xia Xie Xin Tang pattern plus fluid metabolism dysfunction, sloshing, or borborygmus.';
+        pack.trap = 'Do NOT stop at hot/cold clumping; the deciding clue is noisy fluid accumulation.';
+        pack.lantern = 'Same middle traffic jam, but now the pipes are audibly sloshing.';
+      }
+      if(text.includes('xiang ru san') || text.includes('summer ma huang') || text.includes('no sweating')){
+        pack.differential = 'Xiang Ru San = summer-heat with exterior cold-damp and no sweating; release through the exterior.';
+        pack.trap = 'Do NOT choose Liu Yi San when the pores are closed and there is no sweat.';
+        pack.lantern = 'Summer Ma Huang opens the damp, closed gate of the skin.';
+      }
+      if(text.includes('liu yi san') || text.includes('six-to-one') || text.includes('hua shi')){
+        pack.differential = 'Liu Yi San = summer-heat with sweating; drain damp-heat through urination.';
+        pack.trap = 'Do NOT force sweating when sweat is already present; send the pathogen out through urine.';
+        pack.lantern = 'Hua Shi drains the wet summer swamp while Gan Cao protects the center.';
+      }
+      return pack;
+    }
+
+    function buildFlashHook(card){
+      const rawHook = String(card?.hook || '').trim();
+      const safeHook = rawHook ? normalizeRichText(rawHook) : '<strong>Golden Clue: </strong> Identify the point family, then follow the strongest board clue.';
+      const pack = getFlashMemoryPack(card || {});
+      return `
+        <div class="flash-golden-clue">${safeHook}</div>
+        <div class="flash-memory-grid">
+          <div class="flash-memory-cell"><strong>Differential Trigger: </strong>${escapeHtml(pack.differential)}</div>
+          <div class="flash-memory-cell"><strong>Trap Warning: </strong>${escapeHtml(pack.trap)}</div>
+          <div class="flash-memory-cell"><strong>Memory Lantern: </strong>${escapeHtml(pack.lantern)}</div>
+          <div class="flash-memory-cell"><strong>Board Move: </strong>Say the clue cluster out loud, name the anatomical relationship, then name the point.</div>
+        </div>
+      `;
+    }
+
+    function loadFlashcard(){
+      if(!flashDeckShuffled.length) flashDeckShuffled = shuffle(getFilteredFlashcards());
+      currentFlashCards = flashDeckShuffled;
+      if(flashIndex >= flashDeckShuffled.length){
+        showFlashGoldenTicket();
+        return;
+      }
+      const card = flashDeckShuffled[flashIndex];
+      const ticket = document.getElementById('flashTicket');
+      if(ticket) ticket.remove();
+      const flashcardEl = document.getElementById('flashcard');
+      flashcardEl.classList.remove('hidden');
+      flashcardEl.classList.remove('flipped');
+      setFlashActionButtonsVisibility(true);
+      document.getElementById('flashTag').textContent = smartCapitalize(card.tag);
+      document.getElementById('flashFront').textContent = ensureQuestionPunctuation(smartCapitalize(card.front));
+      document.getElementById('flashBack').innerHTML = smartCapitalize(normalizeDisplayText(card.back.replace(/<[^>]+>/g,'')));
+      document.getElementById('flashHook').innerHTML = smartCapitalizeHtml(buildFlashHook(card));
+      updateStats();
+      updateFlashcardFoggyMarker(card);
+    }
+    function flipCard(){
+      if(flashShowingTicket) return;
+      const el = document.getElementById('flashcard');
+      if(!el || el.classList.contains('hidden')) return;
+      el.classList.toggle('flipped');
+    }
+    function nextFlashcard(){
+      if(flashShowingTicket) return;
+      resetFlashcardToQuestionSide();
+      flashIndex++;
+      loadFlashcard();
+      resetFlashcardToQuestionSide();
+    }
+    function prevFlashcard(){
+      if(flashShowingTicket) return;
+      resetFlashcardToQuestionSide();
+      flashIndex = Math.max(0, flashIndex-1);
+      loadFlashcard();
+      resetFlashcardToQuestionSide();
+    }
+    function markFlashSealed(){
+      const card = currentFlashCards[flashIndex];
+      if(!card) return;
+      if(!flashState.sealedIds.includes(card.id)) flashState.sealedIds.push(card.id);
+      flashState.foggyIds = flashState.foggyIds.filter(id => id !== card.id);
+      flashSeen = flashState.sealedIds.length;
+      const activeDeck = document.getElementById('flashDeck')?.value || 'all';
+      const deckCards = getFlashDeckCards(activeDeck);
+      const sealedCount = deckCards.filter(item => flashState.sealedIds.includes(item.id)).length;
+      if(deckCards.length && sealedCount === deckCards.length && !masterySeen[`flash_${activeDeck}`]){
+        masterySeen[`flash_${activeDeck}`] = true;
+        showSacredCycleComplete('✦ Sacred Cycle Complete ✦', `${activeDeck === 'all' ? 'All flashcard decks' : card.tag} sealed.`);
+      }
+      saveStats();
+      const flashEl = document.getElementById('flashcard');
+      if(flashEl){ flashEl.classList.add('mastered-glow'); setTimeout(() => flashEl.classList.remove('mastered-glow'), 1250); }
+      nextFlashcard();
+    }
+    function markFlashFoggy(){
+      const card = currentFlashCards[flashIndex];
+      if(!card) return;
+      if(!flashState.foggyIds.includes(card.id)) flashState.foggyIds.push(card.id);
+      flashState.sealedIds = flashState.sealedIds.filter(id => id !== card.id);
+      flashSeen = flashState.sealedIds.length;
+      saveStats();
+      nextFlashcard();
+    }
+
+    let sortCases = [];
+    let currentSort = 0;
+    function reshuffleSortCases(){
+      sortCases = shuffle(sortCasesBase);
+      currentSort = 0;
+      newSortCase();
+    }
+    function newSortCase(){
+      if(!sortCases.length) sortCases = shuffle(sortCasesBase);
+      const c = sortCases[currentSort % sortCases.length];
+      document.getElementById('sortArea').innerHTML = `
+        <div class="question">${ensureQuestionPunctuation(smartCapitalize(c.stem))}</div>
+        <input id="sortGuess" class="prompt-input" type="text" placeholder="Name the answer..." />
+      `;
+      document.getElementById('sortReveal').classList.add('hidden');
+      currentSort++;
+    }
+    function revealSortAnswer(){
+      const idx = (currentSort-1 + sortCases.length) % sortCases.length;
+      const c = sortCases[idx];
+      const guess = document.getElementById('sortGuess') ? document.getElementById('sortGuess').value.trim() : '';
+      const box = document.getElementById('sortReveal');
+      box.classList.remove('hidden');
+      box.innerHTML = `<strong>${smartCapitalize(c.answer)}</strong><br>${c.why}<br><br><span class="mini">Your guess: ${guess || '—'}</span>`;
+    }
+
+    let quizDeck = [];
+    let quizIndex = 0;
+    let quizRight = 0;
+    let answered = false;
+    function resetQuizView(){ document.getElementById('quizBox').classList.add('hidden'); }
+    function normalizeQuestionKey(q){
+      return String(q || '').trim().toLowerCase();
+    }
+    function addToQuizMissedDeck(item){
+      const sourceQuestion = item.sourceQuestion || quizLookup[item.id] || quizBank.find(q => q.q === item.q);
+      if(sourceQuestion){
+        addQuestionToMissed(sourceQuestion);
+      }
+    }
+    function incrementQuizMissedMastery(item){
+      const questionId = item.id || item.sourceQuestion?.id;
+      const mastered = registerMissedSuccess(questionId);
+      if(mastered && quizDeck.length){
+        quizDeck.splice(quizIndex,1);
+        if(quizIndex > 0) quizIndex--;
+      }
+      return mastered;
+    }
+    function getLetterForIndex(index){
+      return String.fromCharCode(65 + index);
+    }
+    function extractChoiceLetters(text){
+      return Array.from(new Set((String(text || '').toUpperCase().match(/\b[A-F]\b/g) || [])));
+    }
+    function buildExpandedAnswerText(answerText, options){
+      const cleanAnswer = normalizeDisplayText(answerText || '');
+      const opts = Array.isArray(options) ? options.map(o => normalizeDisplayText(o)) : [];
+      const upper = cleanAnswer.toUpperCase();
+      if(/ALL OF THE ABOVE/.test(upper)){
+        const usable = opts.filter(opt => !/ALL OF THE ABOVE|NONE OF THE ABOVE/.test(opt.toUpperCase()));
+        return usable.length ? `All of the above are correct: ${usable.join('; ')}.` : 'All of the above are correct.';
+      }
+      if(/NONE OF THE ABOVE/.test(upper)){
+        return 'None of the above are correct.';
+      }
+      const letters = extractChoiceLetters(cleanAnswer);
+      if(letters.length >= 2){
+        const expanded = letters.map(letter => {
+          const idx = letter.charCodeAt(0) - 65;
+          return opts[idx] || `Choice ${letter}`;
+        });
+        const label = letters.length === 2 ? `${letters[0]} & ${letters[1]}` : letters.join(', ');
+        return `Both ${label} are correct: ${expanded.join(' AND ')}.`;
+      }
+      return `${cleanAnswer}.`;
+    }
+    function buildGoldenRule(item){
+      if(item?.golden) return normalizeDisplayText(item.golden);
+      const answerText = item?.options?.[item.answer] ?? item?.a ?? '';
+      const q = `${item?.q || ''} ${item?.exp || item?.why || ''} ${answerText}`.toLowerCase();
+      if(q.includes('compare') || q.includes('different') || q.includes('versus') || q.includes('vs')){
+        return 'Golden Clue: Identify the category first, then isolate the one feature that separates the closest look-alikes.';
+      }
+      if(q.includes('mechanism') || q.includes('why') || q.includes('how')){
+        return 'Golden Clue: Follow the mechanism instead of chasing familiar words.';
+      }
+      if(q.includes('pattern') || q.includes('case') || q.includes('clinical')){
+        return 'Golden Clue: Match the full clue cluster, not a single symptom or keyword.';
+      }
+      if(q.includes('category') || q.includes('family')){
+        return 'Golden Clue: Category first, answer second.';
+      }
+      return 'Golden Clue: Find the teacher’s repeated clue, then choose the answer that fits the mechanism best.';
+    }
+    function buildDistractorBreakdown(item){
+      return '';
+    }
+    function cleanQuizExplanationBase(text){
+      let base = normalizeDisplayText(text || '');
+      base = base.replace(/^Correct[.!]?\s*(Here(?:’|')s why:?)?\s*/i, '');
+      base = base.replace(/^Not quite[.!]?\s*(Here(?:’|')s why:?)?\s*/i, '');
+      base = base.replace(/^Here(?:’|')s why:?\s*/i, '');
+      base = base.replace(/^Why: ?\s*/i, '');
+      return base.trim();
+    }
+    const correctQuizOpeners = [
+      'Sealed! Here\'s why: ',
+      'Beautiful work! Here\'s why: ',
+      'Strong recall. Here\'s why: ',
+      'Pattern recognized. Here\'s why: ',
+      'Clinical thinking activated. Here\'s why: ',
+      'Lantern Lit! Here\'s why: ',
+      'Wisdom Retained. Here\'s why: ',
+      'Harmonized! Here\'s why: ',
+      'Pathway Illuminated. Here\'s why: '
+    ];
+
+    const incorrectQuizOpeners = [
+      'Not quite. Here\'s why: ',
+      'Almost there. Here\'s why: ',
+      'Mist Covers the Gate. Here\'s why: ',
+      'Close. Here\'s why: ',
+      'Still Foggy. Here\'s why: ',
+      'Confusion detected. Here\'s why: ',
+      'Lantern Flickering. Here\'s why: ',
+      'Pathway Unclear. Here\'s why: '
+    ];
+
+    function getRandomCorrectQuizOpener(){
+      return correctQuizOpeners[Math.floor(Math.random() * correctQuizOpeners.length)];
+    }
+
+    function getRandomIncorrectQuizOpener(){
+      return incorrectQuizOpeners[Math.floor(Math.random() * incorrectQuizOpeners.length)];
+    }
+
+    function buildQuizExplanation(item, wasCorrect){
+      const base = cleanQuizExplanationBase(item.exp || item.why || '');
+      const goldenRule = buildGoldenRule(item);
+      const opener = wasCorrect ? getRandomCorrectQuizOpener() : getRandomIncorrectQuizOpener();
+      return `<strong>${opener}</strong>${base}<br><br><em>${goldenRule}</em>`;
+    }
+    function startQuiz(){
+      const deck = document.getElementById('quizDeck').value;
+      if(deck === 'mixed'){
+        quizDeck = shuffle(quizBank).slice(0, Math.min(25, quizBank.length)).map(prepareQuizItem);
+      } else if(deck === 'missedOnly'){
+        const usable = quizMissedDeck.length ? quizMissedDeck : normalizeMissedDeck(missedQuestionBank);
+        quizDeck = shuffle(usable.map(m => ({
+          id:m.id,
+          deck:m.deck || 'missed',
+          q:m.q,
+          options:[...m.options],
+          answer:m.options.indexOf(m.a),
+          exp:m.why,
+          source:'missedOnly',
+          sourceQuestion: quizLookup[m.id] || m
+        }))).slice(0, Math.min(20, usable.length)).map(prepareQuizItem);
+      } else {
+        const filtered = quizBank.filter(q=>q.deck===deck);
+        quizDeck = shuffle(filtered).slice(0, Math.min(40, filtered.length)).map(prepareQuizItem);
+      }
+      quizIndex = 0;
+      quizRight = 0;
+      answered = false;
+      quizShowingTicket = false;
+      const ticket = document.getElementById('quizTicket');
+      if(ticket) ticket.remove();
+      document.getElementById('quizBox').classList.remove('hidden');
+      renderQuizQ();
+      activatePanel('quiz');
+    }
+    function normalizeDisplayText(text){
+      if(text == null) return text;
+      let str = String(text);
+      str = str.replace(new RegExp('&' + 'nbsp;|\\u00a0', 'g'), ' ');
+      str = str.replace(/\s*:\s*/g, ': ');
+      str = str.replace(/'|'|&#39;/g, "'");
+      str = str.replace(/&amp; amp;/g, '&');
+      str = str.replace(/&quot;/g, '"');
+      str = str.replace(/&amp;/g, '&');
+      str = str.replace(/\b([A-Z]{2,3}\d+)'s\b/g, '$1');
+      str = str.replace(/([a-z])([A-Z]{2,3}\d+)/g, '$1 $2');
+      str = str.replace(/\bBoth\s+([A-F])\s*&\s*([A-F])\b/gi, 'Both $1 & $2');
+      str = str.replace(/\bOnly\s+([A-F])\s*&\s*([A-F])\b/gi, 'Only $1 & $2');
+      str = str.replace(/\b([A-F])\s*&\s*([A-F])\b/g, '$1 & $2');
+      str = str.replace(/\s*&\s*/g, ' & ');
+      str = str.replace(/\s*\/\s*/g, ' | ');
+      str = str.replace(/\s+\|\s+/g, ' | ');
+      str = str.replace(/\b(Golden Clue|Clue|Differential Trigger|Trap Warning|Memory Lantern|Board Move|Answer|Why|Here(?:’|')s why):(?=\S)/g, '$1: ');
+      str = str.replace(/\.(?=\S)/g, '. ');
+      str = str.replace(/\?(?=\S)/g, '? ');
+      str = str.replace(/!(?=\S)/g, '! ');
+      str = str.replace(/:([A-Za-z])/g, ': $1').replace(/:\s+/g, ': ');
+      str = str.replace(/\s+/g, ' ').trim();
+      str = str.replace(/\bchi zer\s*LU5\b/gi, 'Chi Ze LU5');
+      str = str.replace(/\btonify\b/gi, 'tonify');
+      str = str.replace(/\bpoinr\b/gi, 'point');
+      return str;
+    }
+
+    function normalizeRichText(text){
+      if(text == null) return text;
+      let str = String(text);
+      str = str.replace(new RegExp('&' + 'nbsp;|\\u00a0', 'g'), ' ');
+      str = str.replace(/\s*:\s*/g, ': ');
+      str = str.replace(/'|'|&#39;/g, "'");
+      str = str.replace(/&amp; amp;/g, '&amp;');
+      str = str.replace(/&quot;/g, '&quot;');
+      str = str.replace(/&amp;/g, '&');
+      str = str.replace(/\b([A-Z]{2,3}\d+)'s\b/g, '$1');
+      str = str.replace(/>([^<]+)</g, function(match, content){
+        let c = content;
+        c = c.replace(new RegExp('&' + 'nbsp;|\\u00a0', 'g'), ' ');
+        c = c.replace(/\s*:\s*/g, ': ');
+        c = c.replace(/([a-z])([A-Z]{2,3}\d+)/g, '$1 $2');
+        c = c.replace(/\bBoth\s+([A-F])\s*&\s*([A-F])\b/gi, 'Both $1 & $2');
+        c = c.replace(/\bOnly\s+([A-F])\s*&\s*([A-F])\b/gi, 'Only $1 & $2');
+        c = c.replace(/\b([A-F])\s*&\s*([A-F])\b/g, '$1 & $2');
+        c = c.replace(/\s*&\s*/g, ' & ');
+        c = c.replace(/\s*\/\s*/g, ' | ');
+        c = c.replace(/\s+\|\s+/g, ' | ');
+        c = c.replace(/\b(Golden Clue|Clue|Differential Trigger|Trap Warning|Memory Lantern|Board Move|Answer|Why|Here(?:’|')s why):(?=\S)/g, '$1: ');
+        c = c.replace(/\.(?=\S)/g, '. ');
+        c = c.replace(/\?(?=\S)/g, '? ');
+        c = c.replace(/!(?=\S)/g, '! ');
+        c = c.replace(/:([A-Za-z])/g, ': $1').replace(/:\s+/g, ': ');
+        c = c.replace(/\s+/g, ' ').trim();
+        c = c.replace(/\bchi zer\s*LU5\b/gi, 'Chi Ze LU5');
+        c = c.replace(/\btonify\b/gi, 'tonify');
+        c = c.replace(/\bpoinr\b/gi, 'point');
+        return '>' + c + '<';
+      });
+      return str;
+    }
+
+    function smartCapitalizeHtml(text){
+      if(!text) return text;
+      return String(text).replace(/>([^<]+)</g, function(match, content){
+        const leadingSpace = (content.match(/^\s*/) || [''])[0];
+        const trailingSpace = (content.match(/\s*$/) || [''])[0];
+        const coreText = content.trim();
+        if(!coreText) return '>' + content + '<';
+        return '>' + leadingSpace + smartCapitalize(coreText) + trailingSpace + '<';
+      }).replace(/<\/strong>(?=\S)/g, '</strong> ');
+    }
+
+    function sentenceCapitalize(text){
+      return String(text || '').replace(/(^|[.!?]\s+)([a-z])/g, (m,p1,p2) => p1 + p2.toUpperCase());
+    }
+
+    function smartCapitalize(text){
+      if(!text) return text;
+      let str = normalizeDisplayText(text);
+      str = sentenceCapitalize(str);
+      str = str.charAt(0).toUpperCase() + str.slice(1);
+      const replacements = [
+        ['large intestine','Large Intestine'],['small intestine','Small Intestine'],['stomach','Stomach'],['spleen','Spleen'],['lung','Lung'],['heart','Heart'],['kidney','Kidney'],['liver','Liver'],['gall bladder','Gall Bladder'],['gallbladder','Gallbladder'],['pericardium','Pericardium'],['san jiao','San Jiao'],['triple burner','Triple Burner'],['yang ming','Yang Ming'],['tai yin','Tai Yin'],['shao yin','Shao Yin'],['jue yin','Jue Yin'],['tai yang','Tai Yang'],['shao yang','Shao Yang'],['ren mai','Ren Mai'],['du mai','Du Mai'],['yin wei','Yin Wei'],['yang wei','Yang Wei'],['yin qiao','Yin Qiao'],['yang qiao','Yang Qiao'],['chong mai','Chong Mai'],['dai mai','Dai Mai'],['jing-well','Jing-Well'],['ying-spring','Ying-Spring'],['shu-stream','Shu-Stream'],['jing-river','Jing-River'],['he-sea','He-Sea'],['xi-cleft','Xi-Cleft'],['yuan-source','Yuan-Source'],['luo-connecting','Luo-Connecting'],['divergent','Divergent'],['sinew','Sinew'],['primary','Primary'],['front-mu','Front-Mu'],['back-shu','Back-Shu'],['hui-meeting','Hui-Meeting'],['window of heaven','Window of Heaven'],['ghost point','Ghost Point'],['heavenly star point','Heavenly Star Point'],['sun si miao','Sun Si Miao'],['ma da yang','Ma Dan Yang'],['lie que','Lie Que'],['tai yuan','Tai Yuan'],['chi ze','Chi Ze'],['jing qu','Jing Qu'],['shao shang','Shao Shang'],['zhong fu','Zhong Fu'],['yun men','Yun Men'],['tian fu','Tian Fu'],['xia bai','Xia Bai'],['kong zui','Kong Zui'],['he gu','He Gu'],['qu chi','Qu Chi'],['yang xi','Yang Xi'],['pian li','Pian Li'],['ying xiang','Ying Xiang'],['wen liu','Wen Liu'],['er jian','Er Jian'],['san jian','San Jian'],['zu san li','Zu San Li'],['feng long','Feng Long'],['nei ting','Nei Ting'],['tian shu','Tian Shu'],['shang ju xu','Shang Ju Xu'],['xia ju xu','Xia Ju Xu'],['yin ling quan','Yin Ling Quan'],['san yin jiao','San Yin Jiao'],['xue hai','Xue Hai'],['yin bai','Yin Bai'],['gong sun','Gong Sun'],['di ji','Di Ji'],['shen men','Shen Men'],['shao fu','Shao Fu'],['shao chong','Shao Chong'],['yin xi','Yin Xi'],['tong li','Tong Li'],['ling dao','Ling Dao'],['qing ling','Qing Ling'],['ji quan','Ji Quan'],['shao hai','Shao Hai']
+      ];
+      for (const [raw, proper] of replacements){
+        const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        str = str.replace(new RegExp('\\b' + escaped + '\\b', 'gi'), proper);
+      }
+      str = str.replace(/\bLu(?=\d)/gi, 'LU')
+               .replace(/\bLi(?=\d)/gi, 'LI')
+               .replace(/\bSt(?=\d)/gi, 'ST')
+               .replace(/\bSp(?=\d)/gi, 'SP')
+               .replace(/\bHt(?=\d)/gi, 'HT')
+               .replace(/\bUb(?=\d)/gi, 'UB')
+               .replace(/\bSj(?=\d)/gi, 'SJ')
+               .replace(/\bPc(?=\d)/gi, 'PC')
+               .replace(/\bDu(?=\d)/gi, 'DU')
+               .replace(/\bRen(?=\d)/gi, 'Ren')
+               .replace(/\bGb(?=\d)/gi, 'GB')
+               .replace(/\bLv(?=\d)/gi, 'LV')
+               .replace(/\bKi(?=\d)/gi, 'KI')
+               .replace(/\bBl(?=\d)/gi, 'UB');
+      str = str.replace(/\bqi\b/g, 'Qi');
+      return str;
+    }
+    function ensureQuestionPunctuation(text){
+      const str = String(text || '').trim();
+      if(!str) return str;
+      return /[?!.]$/.test(str) ? str : `${str}?`;
+    }
+    function prepareQuizItem(item){
+      const cloned = JSON.parse(JSON.stringify(item));
+      cloned.sourceQuestion = item.sourceQuestion || quizLookup[item.id] || item;
+      return cloned;
+    }
+    function showQuizGoldenTicket(){
+      quizShowingTicket = true;
+      const selectedDeck = document.getElementById('quizDeck');
+      const deckLabel = selectedDeck.options[selectedDeck.selectedIndex].text;
+      const total = quizDeck.length;
+      const percent = total ? Math.round((quizRight / total) * 100) : 0;
+      document.getElementById('quizBox').classList.add('hidden');
+      const section = document.getElementById('quiz');
+      let ticket = document.getElementById('quizTicket');
+      if(!ticket){
+        ticket = document.createElement('div');
+        ticket.id = 'quizTicket';
+        ticket.className = 'golden-ticket';
+        section.appendChild(ticket);
+      }
+      ticket.innerHTML = `
+        <div class="ticket-tag">✦ Sacred Cycle Complete ✦</div>
+        <h3>${smartCapitalize(deckLabel)} complete.</h3>
+        <p>Your score is sealed. Read the misses like pattern clues, not failures, then begin again with cleaner recognition.</p>
+        <div class="ticket-score">
+          <div class="ticket-pill"><strong>Score</strong>${quizRight} | ${total}</div>
+          <div class="ticket-pill"><strong>Accuracy</strong>${percent}%</div>
+          <div class="ticket-pill"><strong>Missed Deck Waiting</strong>${quizMissedDeck.length}</div>
+        </div>
+        <div class="toolbar"><button onclick="restartQuiz()">Begin Again</button></div>
+      `;
+    }
+    function restartQuiz(){
+      const ticket = document.getElementById('quizTicket');
+      if(ticket) ticket.remove();
+      startQuiz();
+    }
+
+    function renderQuizQ(){
+      const item = quizDeck[quizIndex];
+      document.getElementById('quizNum').textContent = `${quizIndex+1}/${quizDeck.length}`;
+      document.getElementById('quizScoreText').textContent = `${quizRight} correct`;
+      document.getElementById('quizMeter').style.width = `${(quizIndex/quizDeck.length)*100}%`;
+      document.getElementById('quizQuestion').textContent = ensureQuestionPunctuation(smartCapitalize(item.q));
+      const answers = document.getElementById('quizAnswers');
+      answers.innerHTML = '';
+      document.getElementById('quizExplain').classList.add('hidden');
+      answered = false;
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer';
+        btn.textContent = smartCapitalize(normalizeDisplayText(opt));
+        const sparkleCluster = document.createElement('span');
+        sparkleCluster.className = 'sparkle-cluster';
+        sparkleCluster.setAttribute('aria-hidden', 'true');
+        sparkleCluster.innerHTML = '<span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span>';
+        btn.appendChild(sparkleCluster);
+        btn.onclick = () => answerQuiz(idx, btn);
+        answers.appendChild(btn);
+      });
+    }
+    function answerQuiz(choice, btn){
+      if(answered) return;
+      answered = true;
+      const item = quizDeck[quizIndex];
+      const all = [...document.querySelectorAll('#quizAnswers .answer')];
+      all.forEach((choiceBtn, idx) => {
+        if(idx !== item.answer){
+          choiceBtn.classList.add('dimmed');
+        }
+      });
+      const correctEl = all[item.answer];
+      correctEl.classList.remove('correct');
+      void correctEl.offsetWidth;
+      correctEl.classList.add('correct');
+      if(choice !== item.answer){
+        btn.classList.add('incorrect');
+        if(item.source !== 'missedOnly') addToQuizMissedDeck(item);
+      } else {
+        quizRight++;
+        if(item.source === 'missedOnly') incrementQuizMissedMastery(item);
+      }
+      quizStats.total++;
+      if(choice === item.answer) quizStats.right++;
+      saveStats();
+      const explain = document.getElementById('quizExplain');
+      explain.classList.remove('hidden');
+      explain.classList.remove('sparkle-reveal');
+      void explain.offsetWidth;
+      explain.classList.add('sparkle-reveal');
+      explain.innerHTML = smartCapitalizeHtml(normalizeRichText(buildQuizExplanation(item, choice === item.answer)))
+        .replace(/Here(?:’|')s why:\s*/g, "Here's why: ")
+        .replace(/(Golden Clue|Clue|Differential Trigger|Trap Warning|Memory Lantern|Board Move|Answer|Why):\s*/g, '$1: ');
+      document.getElementById('quizScoreText').textContent = `${quizRight} correct`;
+    }
+    function nextQuizQuestion(){
+      if(!quizDeck.length) return;
+      if(quizIndex < quizDeck.length - 1){
+        quizIndex++;
+        renderQuizQ();
+      } else {
+        document.getElementById('quizMeter').style.width = '100%';
+        showQuizGoldenTicket();
+      }
+    }
+
+    function shuffleMissedPanels(){
+      missedState = shuffle(missedState);
+      saveStats();
+      renderMissed();
+    }
+    function renderMissed(){
+      const box = document.getElementById('missedList');
+      box.innerHTML = '';
+      if(!missedState.length){
+        box.innerHTML = '<div class="memory-box"><strong>Sealed.</strong> You cleared everything from missed rehab.</div>';
+        return;
+      }
+      missedState.forEach((m, idx) => {
+        const el = document.createElement('div');
+        el.className = 'card soft missed-item';
+        el.style.marginTop = '12px';
+        const masteryCount = Number(m.masteryCount || 0);
+        el.innerHTML = `
+          ${m.shaky ? '<div class="star-mark left">✧</div><div class="star-mark">✧</div>' : ''}
+          <h3>Missed Spot ${idx+1}</h3>
+          <div class="memory-box"><strong>Mastery:</strong> ${masteryCount} | 3</div>
+          <div class="question">${ensureQuestionPunctuation(smartCapitalize(m.q))}</div>
+          <div class="toolbar">
+            <button onclick="toggleMissedReveal(${idx})">Reveal</button>
+            <button onclick="markRehabKnown(${idx})">I know it now</button>
+            <button onclick="markRehabShaky(${idx})">Still shaky</button>
+          </div>
+          <div id="missedReveal${idx}" class="memory-box hidden"><strong>Answer: </strong> ${smartCapitalize(buildExpandedAnswerText(m.a, m.options))}<br><br><em>${smartCapitalize(buildGoldenRule(m))}</em></div>
+        `;
+        box.appendChild(el);
+      });
+    }
+    function toggleMissedReveal(idx){
+      const el = document.getElementById(`missedReveal${idx}`);
+      el.classList.toggle('hidden');
+      if(!el.classList.contains('hidden')){
+        el.classList.remove('sparkle-reveal');
+        void el.offsetWidth;
+        el.classList.add('sparkle-reveal');
+      }
+    }
+    function markRehabKnown(idx){
+      rehabStats.total++;
+      rehabStats.right++;
+      const entry = missedState[idx];
+      if(entry){
+        registerMissedSuccess(entry.id);
+      } else {
+        saveStats();
+      }
+      renderMissed();
+    }
+    function markRehabShaky(idx){
+      rehabStats.total++;
+      if(missedState[idx]){
+        missedState[idx].shaky = true;
+        registerMissedFailure(missedState[idx].id);
+      } else {
+        saveStats();
+      }
+      renderMissed();
+    }
+
+    const flashcardInteractive = document.getElementById('flashcard');
+    if(flashcardInteractive){
+      flashcardInteractive.addEventListener('click', function(e){
+        if(e.target.closest('button') || e.target.closest('.toolbar')) return;
+        flipCard();
+      });
+      flashcardInteractive.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          flipCard();
+        }
+      });
+    }
+
+    updateStats();
+    shuffleCurrentFlashDeck();
+    reshuffleSortCases();
+    renderMissed();
+    const teacherLogicSelect = document.getElementById('teacherLogicSelect');
+    if(teacherLogicSelect) teacherLogicSelect.value = 'most_important';
+    const memoryLanternSelect = document.getElementById('memoryLanternSelect');
+    if(memoryLanternSelect) memoryLanternSelect.value = 'most_important';
+    const pearlsSelect = document.getElementById('teacherLogicSelect');
+    const lanternSelect = document.getElementById('memoryLanternSelect');
+    if(pearlsSelect) pearlsSelect.value = 'most_important';
+    if(lanternSelect) lanternSelect.value = 'most_important';
+    enforceDefaultStudyPanels();
+    selectMode('flashcards');
+  </script>
+</body>
+</html>
